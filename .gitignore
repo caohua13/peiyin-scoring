@@ -1,0 +1,6 @@
+﻿node_modules/
+*.mp4
+*.part
+_work/
+.DS_Store
+Thumbs.db
