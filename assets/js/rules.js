@@ -1,0 +1,465 @@
+/* ============================================================
+   rules.js —— 评分规则与统分算法
+   与《“声映红途，财启新程”红色与金融主题配音大赛 初赛评分表
+   （分赛道 · 先定档后增减版）》逐条对应
+   ============================================================ */
+
+export const TIER_RATE = { 优秀: 0.9, 良好: 0.75, 合格: 0.55 };
+
+/* ---------- 赛道与维度 ---------- */
+export const TRACKS = [
+  {
+    id: 'G',
+    name: '革命主题赛道',
+    short: '革命',
+    color: '#c0392b',
+    dims: [
+      {
+        key: 'k1', name: '主题契合与史实准确', max: 20,
+        desc: '内容属近现代史革命建设主题；史实、人物、时间、称谓准确，无戏说歪曲',
+        tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+        refs: [
+          { text: '史实细节考究，年代称谓、职务、番号完全准确', delta: 1 },
+          { text: '选取冷门但真实的革命人物或事件', delta: 1 },
+          { text: '关键史实、时间或人物称谓出错（未构成导向偏差）', delta: -2 },
+          { text: '史实多处含混、张冠李戴，基本靠猜', delta: -1 }
+        ]
+      },
+      {
+        key: 'k2', name: '声音表现力与情感张力', max: 25,
+        desc: '吐字清晰、气息稳、语调自然；情绪有层次，关键台词有感染力',
+        tiers: [{ name: '优秀', base: 22 }, { name: '良好', base: 19 }, { name: '合格', base: 14 }],
+        refs: [
+          { text: '关键台词爆发力强，有明显记忆点', delta: 1 },
+          { text: '吐字含糊，多处听不清', delta: -1 },
+          { text: '全程一个调，无情绪起伏', delta: -2 },
+          { text: '明显读稿感，像在念课文', delta: -1 }
+        ]
+      },
+      {
+        key: 'k3', name: '角色塑造与团队配合', max: 20,
+        desc: '角色区分度明显，对手戏咬合紧密，多人衔接流畅无空白',
+        tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+        refs: [
+          { text: '角色之间声音反差大，闭眼也能分清谁在说话', delta: 1 },
+          { text: '团队 3—6 人全员有明确角色，无挂名队员', delta: 1 },
+          { text: '多人配合生硬，抢话或出现长时间空白', delta: -1 },
+          { text: '角色串音，同一人前后声音不统一', delta: -1 }
+        ]
+      },
+      {
+        key: 'k4', name: '思想内涵与精神传达', max: 15,
+        desc: '能从具体人物事件透出信念力量，不靠口号堆砌',
+        tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+        refs: [
+          { text: '能从具体人物的选择里透出信念，不喊口号也打动人', delta: 1 },
+          { text: '全靠口号、标语堆砌，没有人物支撑', delta: -1 },
+          { text: '主题理解偏浅，把革命叙事演成爽剧或段子', delta: -2 }
+        ]
+      },
+      {
+        key: 'k5', name: '原创性与脚本质量', max: 15,
+        desc: '自主创作或对经典片段有实质重组；本子留有对话与情绪空间',
+        tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+        refs: [
+          { text: '自主创作脚本，故事完整且有亮点', delta: 2 },
+          { text: '片尾附史料出处或参考文献', delta: 1 },
+          { text: '照搬原片台词与结构，无实质重组', delta: -1 },
+          { text: '本子无对话空间，全程旁白念稿', delta: -1 }
+        ]
+      },
+      {
+        key: 'k6', name: '视频质量', max: 5,
+        desc: '画面清晰稳定、音画同步、字幕准确',
+        tiers: [{ name: '优秀', base: 4 }, { name: '合格', base: 2 }],
+        refs: [
+          { text: '画面稳定、音画同步、字幕无错字', delta: 1 },
+          { text: '全部视频素材为团队原创拍摄或原创制作', delta: 2 },
+          { text: '音画不同步', delta: -1 },
+          { text: '字幕错字较多（尤其人名、地名、机构名）', delta: -1 },
+          { text: '背景音乐盖过人声', delta: -1 },
+          { text: '视频素材为搬运或 AI 生成（两项合并计扣，最多 −1）', delta: -1 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'X',
+    name: '新时代主题赛道',
+    short: '新时代',
+    color: '#1677ff',
+    dims: [
+      {
+        key: 'k1', name: '主题契合与时代内涵', max: 20,
+        desc: '聚焦党的十八大以来发展成就与文明风貌，切口具体不空泛',
+        tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+        refs: [
+          { text: '切口小而实，从一个具体变化折射大主题', delta: 1 },
+          { text: '结合当下热点或身边真实案例，有现场感', delta: 1 },
+          { text: '主题空泛，通篇宏大概念无落点', delta: -2 },
+          { text: '内容与党的十八大以来这一时间范围不符', delta: -1 }
+        ]
+      },
+      {
+        key: 'k2', name: '声音表现力与情感传达', max: 25,
+        desc: '吐字清晰、有讲述感而非播音腔；情绪随内容自然流动',
+        tiers: [{ name: '优秀', base: 22 }, { name: '良好', base: 19 }, { name: '合格', base: 14 }],
+        refs: [
+          { text: '讲述感强，像在跟人说话而不是念稿', delta: 1 },
+          { text: '情绪随内容自然流动，有起伏有停顿', delta: 1 },
+          { text: '吐字含糊，多处听不清', delta: -1 },
+          { text: '全程播音腔，端着说话不落地', delta: -1 },
+          { text: '全程一个调，无情绪起伏', delta: -2 }
+        ]
+      },
+      {
+        key: 'k3', name: '角色塑造与团队配合', max: 20,
+        desc: '人物立得住、可信；多人对话自然，衔接流畅',
+        tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+        refs: [
+          { text: '角色之间声音反差大，区分度极高', delta: 1 },
+          { text: '团队 3—6 人全员有明确角色，无挂名队员', delta: 1 },
+          { text: '人物立不住，像在扮演概念而非具体的人', delta: -1 },
+          { text: '多人配合生硬，抢话或出现长时间空白', delta: -1 }
+        ]
+      },
+      {
+        key: 'k4', name: '内容真实性与价值导向', max: 15,
+        desc: '事例、数据、政策表述准确，导向积极不生硬',
+        tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+        refs: [
+          { text: '数据、政策表述准确，片尾附来源', delta: 1 },
+          { text: '导向积极但表达克制，不喊口号', delta: 1 },
+          { text: '数据、政策表述有误（未构成导向偏差）', delta: -2 },
+          { text: '事例编造或明显夸大，经不起核实', delta: -1 }
+        ]
+      },
+      {
+        key: 'k5', name: '创新表达与脚本质量', max: 15,
+        desc: '形式有新意、语言贴近当代；本子留有对话与情绪空间',
+        tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+        refs: [
+          { text: '自主创作脚本，形式有新意且故事完整', delta: 2 },
+          { text: '语言贴近当代，有网感但不油滑', delta: 1 },
+          { text: '套用现成宣传片结构，无个人表达', delta: -1 },
+          { text: '本子无对话空间，全程旁白念稿', delta: -1 }
+        ]
+      },
+      {
+        key: 'k6', name: '视频质量', max: 5,
+        desc: '画面清晰稳定、音画同步、字幕准确',
+        tiers: [{ name: '优秀', base: 4 }, { name: '合格', base: 2 }],
+        refs: [
+          { text: '画面稳定、音画同步、字幕无错字', delta: 1 },
+          { text: '全部视频素材为团队原创拍摄或原创制作', delta: 2 },
+          { text: '视频素材为 AI 生成且片尾完整标注生成方式与工具', delta: 1 },
+          { text: '音画不同步', delta: -1 },
+          { text: '字幕错字较多（尤其政策术语、数据）', delta: -1 },
+          { text: '背景音乐盖过人声', delta: -1 },
+          { text: '视频素材为搬运或 AI 生成（两项合并计扣，最多 −1）', delta: -1 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'J',
+    name: '金融主题赛道',
+    short: '金融',
+    color: '#f5a623',
+    dims: [
+      {
+        key: 'k1', name: '金融史实与专业准确', max: 20,
+        desc: '机构名、货币名、年份、人物职务、业务逻辑准确，术语规范',
+        tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+        refs: [
+          { text: '机构名、货币名、年份、职务全部准确，可对着史料核查', delta: 1 },
+          { text: '业务细节真实可信（如扁担银行的账目、银元之战的比价）', delta: 1 },
+          { text: '机构名、货币名或年份出错', delta: -2 },
+          { text: '业务逻辑有明显硬伤，内行一听即穿', delta: -1 }
+        ]
+      },
+      {
+        key: 'k2', name: '声音表现力与情感传达', max: 25,
+        desc: '吐字清晰、专业内容讲得懂也讲得动人，术语处理自然',
+        tiers: [{ name: '优秀', base: 22 }, { name: '良好', base: 19 }, { name: '合格', base: 14 }],
+        refs: [
+          { text: '专业术语发音准确，且自然融进剧情不打断', delta: 1 },
+          { text: '专业内容讲得懂也讲得动人，外行能跟上', delta: 1 },
+          { text: '吐字含糊，多处听不清', delta: -1 },
+          { text: '术语念错或生硬照读，明显不理解含义', delta: -1 },
+          { text: '全程一个调，无情绪起伏', delta: -2 }
+        ]
+      },
+      {
+        key: 'k3', name: '角色塑造与团队配合', max: 20,
+        desc: '人物身份感强（行长、会计、商户等各有其声），专业对话可信',
+        tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+        refs: [
+          { text: '人物身份感强，行长、会计、商户各有其声', delta: 1 },
+          { text: '团队 3—6 人全员有明确角色，无挂名队员', delta: 1 },
+          { text: '角色身份模糊，听不出职业与立场差别', delta: -1 },
+          { text: '多人配合生硬，抢话或出现长时间空白', delta: -1 }
+        ]
+      },
+      {
+        key: 'k4', name: '主题契合与思想内涵', max: 15,
+        desc: '能引出“金融为民”的初心，不停在知识介绍层面',
+        tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+        refs: [
+          { text: '能从具体业务里透出“金融为民”的初心', delta: 1 },
+          { text: '落到当下普惠金融、数字人民币等现实关照', delta: 1 },
+          { text: '停在知识介绍层面，成了金融科普片', delta: -1 },
+          { text: '主题理解偏，把金融史演成权谋或炫富叙事', delta: -2 }
+        ]
+      },
+      {
+        key: 'k5', name: '原创性与脚本质量', max: 15,
+        desc: '自主创作或实质重组；本子留有对话与情绪空间',
+        tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+        refs: [
+          { text: '自主创作脚本，金融逻辑清晰且有亮点', delta: 2 },
+          { text: '片尾附史料出处或参考文献', delta: 1 },
+          { text: '史料直接照搬，无情节设计与人物塑造', delta: -1 },
+          { text: '本子无对话空间，全程旁白念稿', delta: -1 }
+        ]
+      },
+      {
+        key: 'k6', name: '视频质量', max: 5,
+        desc: '画面清晰稳定、音画同步、专有名词字幕无误；AI 生成或搬运不影响本项得分',
+        tiers: [{ name: '优秀', base: 4 }, { name: '合格', base: 2 }],
+        refs: [
+          { text: '画面稳定、音画同步、专有名词字幕无误', delta: 1 },
+          { text: '全部视频素材为团队原创拍摄或原创制作', delta: 2 },
+          { text: '音画不同步', delta: -1 },
+          { text: '字幕错字较多（尤其机构名、货币名、年份）', delta: -1 },
+          { text: '背景音乐盖过人声', delta: -1 },
+          { text: '视频素材为搬运或 AI 生成（两项合并计扣，最多 −1）', delta: -1 }
+        ]
+      }
+    ]
+  }
+];
+
+export const TRACK_MAP = Object.fromEntries(TRACKS.map(t => [t.id, t]));
+
+/* ---------- 额外扣分 ---------- */
+export const EXTRA_DEDUCTIONS = [
+  { label: '时长不足 3 分钟或超过 8 分钟', value: -5 },
+  { label: '画面或声音严重不达标，无法正常观看', value: -10 },
+  { label: '内容存在明显史实错误或政治导向偏差', value: '-10～-20', range: [-10, -20] },
+  { label: '脚本抄袭、搬运他人成品、AI 直接生成未经加工', dq: true },
+  { label: '配音使用 AI 语音合成、变声软件或他人代配', dq: true }
+];
+
+/* ---------- 同分复核加分（仅用于同分排序，不计入总分） ---------- */
+export const REVIEW_BONUSES = [
+  { label: '全部视频素材为团队原创拍摄或原创制作', value: '+3' },
+  { label: '恰当运用方言、口技、拟音等特色手段且不影响理解', value: '+1～+2' },
+  { label: '作品为完全自主创作脚本且未使用任何现成影视画面', value: '+2' }
+];
+
+/* ---------- 统分口径说明 ---------- */
+export const SCORING_NOTES = [
+  '每位评委对每件作品按所属赛道的 6 个维度打分：先勾选档位（优秀 / 良好 / 合格，档位自带基础分），再在该维度内自主增减分数。',
+  '每个维度最终得分 = 档位基础分 + 增减分，不得超出该项满分，不得低于 0 分；合计满分为 100 分。',
+  '额外扣分计入总分；符合“取消参赛资格”情形的，照常给出分数，但在统分与排名中标注 DQ（不参与名次）。',
+  '复核分仅用于同分排序，不计入总分。',
+  '统分公式：最终得分 =（9 位评委总分 − 一个最高分 − 一个最低分）÷ 7，保留两位小数。',
+  '回避规则：评委遇本人指导、带班或亲属所在队伍须主动回避，该作品按剩余评委去一高一低后计算；有效分不足 3 个时不去极值，直接取平均。',
+  '同分排序：先比复核分均分；相同比去极值后的平均分；仍相同则依次比较剩余有效分中的第二高分、第三高分……全部相同者由系统随机决定。'
+];
+
+/* ---------- 默认账号（密码哈希在 config.js 中覆盖） ---------- */
+export const DEFAULT_ACCOUNTS = [
+  { id: 'j1', name: '评委1', role: 'judge' },
+  { id: 'j2', name: '评委2', role: 'judge' },
+  { id: 'j3', name: '评委3', role: 'judge' },
+  { id: 'j4', name: '评委4', role: 'judge' },
+  { id: 'j5', name: '评委5', role: 'judge' },
+  { id: 'j6', name: '评委6', role: 'judge' },
+  { id: 'j7', name: '评委7', role: 'judge' },
+  { id: 'j8', name: '评委8', role: 'judge' },
+  { id: 'j9', name: '评委9', role: 'judge' },
+  { id: 'scorer', name: '统分员', role: 'scorer' }
+];
+
+/* ---------------- 计算 ---------------- */
+
+export function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+export function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+
+/** 单个维度得分 */
+export function computeDim(track, dim, tierName, adjust) {
+  const tier = dim.tiers.find(t => t.name === tierName);
+  const base = tier ? tier.base : 0;
+  const adj = Number(adjust) || 0;
+  const final = tier ? clamp(base + adj, 0, dim.max) : 0;
+  return { base, adjust: adj, final, max: dim.max, hasTier: !!tier };
+}
+
+/**
+ * 计算某位评委对某件作品的分项
+ * @param {object} item  scores 文件中的 item
+ * @param {string} trackId
+ */
+export function computeItemScore(item, trackId) {
+  const track = TRACK_MAP[trackId];
+  if (!track) return null;
+  const data = item || {};
+  const tiers = data.tiers || {};
+  const adjust = data.adjust || {};
+  let subtotal = 0, allTiered = true;
+  const dims = track.dims.map(dim => {
+    const tierName = tiers[dim.key] || null;
+    if (!tierName) allTiered = false;
+    const r = computeDim(track, dim, tierName, adjust[dim.key]);
+    subtotal += r.final;
+    return { key: dim.key, name: dim.name, max: dim.max, ...r };
+  });
+  const extraDeduct = clamp(Number(data.extraDeduct) || 0, -100, 0);
+  const total = clamp(subtotal + extraDeduct, 0, 100);
+  return {
+    dims, subtotal, extraDeduct, total,
+    dq: !!data.dq,
+    abstain: !!data.abstain,
+    review: clamp(Number(data.review) || 0, 0, 6),
+    note: data.note || '',
+    complete: allTiered && !data.abstain,
+    savedAt: data.savedAt || null
+  };
+}
+
+/** 去极值平均 */
+export function trimmedAvg(values) {
+  const arr = values.filter(v => typeof v === 'number' && isFinite(v)).slice().sort((a, b) => a - b);
+  const n = arr.length;
+  if (n === 0) return { avg: null, high: null, low: null, used: [], n: 0 };
+  if (n < 3) {
+    const avg = arr.reduce((s, v) => s + v, 0) / n;
+    return { avg, high: null, low: null, used: arr, n };
+  }
+  const high = arr[n - 1], low = arr[0];
+  const used = arr.slice(1, n - 1);
+  const avg = used.reduce((s, v) => s + v, 0) / used.length;
+  return { avg, high, low, used, n };
+}
+
+function sortDesc(a, b) { return b - a; }
+
+/** 同分 deterministic 随机（保证每次刷新结果一致） */
+function seededRandom(id) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) / 4294967296;
+}
+
+/**
+ * 统分
+ * @param {Array} works          作品数组
+ * @param {Object} scoresByJudge { judgeId: { items: {workId: item} } }
+ * @param {Array} judges         [{id,name}]
+ */
+export function computeResults(works, scoresByJudge, judges) {
+  const rows = works.map(work => {
+    const track = TRACK_MAP[work.track];
+    const cells = judges.map(j => {
+      const file = scoresByJudge[j.id];
+      const item = file && file.items ? file.items[work.id] : null;
+      if (!item) return { judgeId: j.id, judgeName: j.name, state: 'none' };
+      const s = computeItemScore(item, work.track);
+      return {
+        judgeId: j.id, judgeName: j.name, state: s.abstain ? 'abstain' : (s.complete ? 'done' : 'partial'),
+        total: s.complete ? s.total : null,
+        review: s.abstain ? null : s.review,
+        dq: s.dq, score: s
+      };
+    });
+
+    const valid = cells.filter(c => c.state === 'done' && typeof c.total === 'number');
+    const totals = valid.map(c => c.total);
+    const trim = trimmedAvg(totals);
+    const reviewTrim = trimmedAvg(cells.filter(c => typeof c.review === 'number' && c.state !== 'none' && c.state !== 'abstain').map(c => c.review));
+
+    const dq = cells.some(c => c.dq);
+    const final = trim.avg == null ? null : round2(trim.avg);
+    const reviewAvg = reviewTrim.avg == null ? null : round2(reviewTrim.avg);
+
+    return {
+      workId: work.id, code: work.code, track: work.track, trackName: track ? track.name : '',
+      team: work.team, work: work.work, submitter: work.submitter,
+      cells, scores: totals, effective: trim.used,
+      high: trim.high, low: trim.low,
+      count: totals.length,
+      final, finalRaw: trim.avg,
+      reviewAvg, reviewRaw: reviewTrim.avg,
+      dq,
+      missing: !!work.missing,
+      completeAll: valid.length === judges.length,
+      tieKey: [final || 0, reviewAvg || 0, trim.avg || 0, ...trim.used.slice().sort(sortDesc)],
+      rnd: seededRandom(work.id)
+    };
+  });
+
+  const rankable = rows.filter(r => !r.dq && r.final != null);
+  rankable.sort(compareRows);
+  rankable.forEach((r, i) => { r.rank = i + 1; });
+  rows.filter(r => r.final == null).forEach(r => { r.rank = null; });
+  rows.filter(r => r.dq).forEach(r => { r.rank = null; });
+
+  const byTrack = {};
+  TRACKS.forEach(t => {
+    const list = rankable.filter(r => r.track === t.id);
+    list.forEach((r, i) => { r.trackRank = i + 1; });
+    byTrack[t.id] = list;
+  });
+
+  const overall = rankable;
+  const dqList = rows.filter(r => r.dq);
+  const pending = rows.filter(r => r.final == null && !r.dq);
+
+  return { rows, overall, byTrack, dqList, pending, judges };
+}
+
+export function compareRows(a, b) {
+  // 1 最终得分
+  if ((b.final || 0) !== (a.final || 0)) return (b.final || 0) - (a.final || 0);
+  // 2 复核分均分
+  if ((b.reviewAvg || 0) !== (a.reviewAvg || 0)) return (b.reviewAvg || 0) - (a.reviewAvg || 0);
+  // 3 未四舍五入的均分
+  if ((b.finalRaw || 0) !== (a.finalRaw || 0)) return (b.finalRaw || 0) - (a.finalRaw || 0);
+  // 4 剩余有效分从高到低逐位比较
+  const aa = a.tieKey.slice(3), bb = b.tieKey.slice(3);
+  const len = Math.max(aa.length, bb.length);
+  for (let i = 0; i < len; i++) {
+    const x = aa[i] == null ? -1 : aa[i];
+    const y = bb[i] == null ? -1 : bb[i];
+    if (x !== y) return y - x;
+  }
+  // 5 系统随机（固定 seed，保证稳定）
+  return a.rnd - b.rnd;
+}
+
+/** 评委进度 */
+export function judgeProgress(works, scoresByJudge, judges) {
+  return judges.map(j => {
+    const file = scoresByJudge[j.id];
+    const items = file && file.items ? file.items : {};
+    let done = 0, partial = 0;
+    works.forEach(w => {
+      const it = items[w.id];
+      if (!it) return;
+      const s = computeItemScore(it, w.track);
+      if (s.abstain) done++;
+      else if (s.complete) done++;
+      else partial++;
+    });
+    return {
+      id: j.id, name: j.name, done, partial,
+      total: works.length,
+      updatedAt: file ? file.updatedAt : null,
+      percent: works.length ? Math.round((done / works.length) * 100) : 0
+    };
+  });
+}
+
+export function trackById(id) { return TRACK_MAP[id]; }
