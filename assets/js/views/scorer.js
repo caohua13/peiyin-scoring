@@ -240,10 +240,11 @@ export function renderScorer(root, ctx) {
     const rows = state.results.rows
       .filter(r => state.trackFilter === 'ALL' || r.track === state.trackFilter)
       .slice().sort((a, b) => {
-        if (a.final == null && b.final == null) return codeNum(a.code) - codeNum(b.code);
-        if (a.final == null) return 1;
-        if (b.final == null) return -1;
-        return b.final - a.final;
+        // 有排名的按排名升序，DQ/未完成排最后
+        const ra = a.rank || (a.dq ? 9000 : 8000);
+        const rb = b.rank || (b.dq ? 9000 : 8000);
+        if (ra !== rb) return ra - rb;
+        return codeNum(a.code) - codeNum(b.code);
       });
 
     const panel = h('div', { class: 'panel' },
