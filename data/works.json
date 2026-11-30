@@ -57,8 +57,9 @@
     },
     "durationSource": "ffprobe -show_entries format=duration -of json（源视频，非转码文件）",
     "durationNote": "durationSec 取自 作品原始 下的源 mp4，保留 1 位小数。",
-    "deployedAt": "2026-11-30T04:56:57.358Z",
-    "releaseUrl": "https://github.com/caohua13/peiyin-scoring/releases/tag/v1.0"
+    "deployedAt": "2026-11-30T05:00:52.364Z",
+    "releaseUrl": "https://github.com/caohua13/peiyin-scoring/releases/tag/v1.0",
+    "hosting": "github-pages"
   },
   "works": [
     {
@@ -97,7 +98,7 @@
       "durationSec": 269.1,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/Xx01.mp4",
+        "src": "assets/video/Xx01.mp4",
         "poster": "assets/video/Xx01.jpg"
       },
       "missing": false
@@ -138,7 +139,7 @@
       "durationSec": 368.4,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/Xx02.mp4",
+        "src": "assets/video/Xx02.mp4",
         "poster": "assets/video/Xx02.jpg"
       },
       "missing": false
@@ -173,7 +174,7 @@
       "durationSec": 461.6,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/Xx03.mp4",
+        "src": "assets/video/Xx03.mp4",
         "poster": "assets/video/Xx03.jpg"
       },
       "missing": false
@@ -214,7 +215,7 @@
       "durationSec": 221,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/Xx04.mp4",
+        "src": "assets/video/Xx04.mp4",
         "poster": "assets/video/Xx04.jpg"
       },
       "missing": false
@@ -267,7 +268,7 @@
       "durationSec": 426.4,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/Xx05.mp4",
+        "src": "assets/video/Xx05.mp4",
         "poster": "assets/video/Xx05.jpg"
       },
       "missing": false
@@ -314,7 +315,7 @@
       "durationSec": 475.6,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J1.mp4",
+        "src": "assets/video/J1.mp4",
         "poster": "assets/video/J1.jpg"
       },
       "missing": false
@@ -349,7 +350,7 @@
       "durationSec": 314.1,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J2.mp4",
+        "src": "assets/video/J2.mp4",
         "poster": "assets/video/J2.jpg"
       },
       "missing": false
@@ -384,7 +385,7 @@
       "durationSec": 425.7,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J3.mp4",
+        "src": "assets/video/J3.mp4",
         "poster": "assets/video/J3.jpg"
       },
       "missing": false
@@ -431,7 +432,7 @@
       "durationSec": 255,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J4.mp4",
+        "src": "assets/video/J4.mp4",
         "poster": "assets/video/J4.jpg"
       },
       "missing": false
@@ -472,7 +473,7 @@
       "durationSec": 188.2,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J5.mp4",
+        "src": "assets/video/J5.mp4",
         "poster": "assets/video/J5.jpg"
       },
       "missing": false
@@ -507,7 +508,7 @@
       "durationSec": 300.3,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J6.mp4",
+        "src": "assets/video/J6.mp4",
         "poster": "assets/video/J6.jpg"
       },
       "missing": false
@@ -542,7 +543,7 @@
       "durationSec": 184.3,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J7.mp4",
+        "src": "assets/video/J7.mp4",
         "poster": "assets/video/J7.jpg"
       },
       "missing": false
@@ -595,7 +596,7 @@
       "durationSec": 479.7,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J8.mp4",
+        "src": "assets/video/J8.mp4",
         "poster": "assets/video/J8.jpg"
       },
       "missing": false
@@ -630,7 +631,7 @@
       "durationSec": 383.5,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J9.mp4",
+        "src": "assets/video/J9.mp4",
         "poster": "assets/video/J9.jpg"
       },
       "missing": false
@@ -683,7 +684,7 @@
       "durationSec": 476.6,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J10.mp4",
+        "src": "assets/video/J10.mp4",
         "poster": "assets/video/J10.jpg"
       },
       "missing": false
@@ -736,7 +737,7 @@
       "durationSec": 168.7,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J11.mp4",
+        "src": "assets/video/J11.mp4",
         "poster": "assets/video/J11.jpg"
       },
       "missing": false
@@ -789,7 +790,7 @@
       "durationSec": 285.5,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J12.mp4",
+        "src": "assets/video/J12.mp4",
         "poster": "assets/video/J12.jpg"
       },
       "missing": false
@@ -830,7 +831,7 @@
       "durationSec": 479,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J13.mp4",
+        "src": "assets/video/J13.mp4",
         "poster": "assets/video/J13.jpg"
       },
       "missing": false
@@ -883,7 +884,7 @@
       "durationSec": 319.1,
       "video": {
         "type": "mp4",
-        "src": "https://github.com/caohua13/peiyin-scoring/releases/download/v1.0/J14.mp4",
+        "src": "assets/video/J14.mp4",
         "poster": "assets/video/J14.jpg"
       },
       "missing": false
