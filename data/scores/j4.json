@@ -1,0 +1,185 @@
+{
+ "judgeId": "j4",
+ "items": {
+  "J1": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 0,
+    "k1": 0,
+    "k3": 1,
+    "k5": 1,
+    "k6": 1
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:18:56.964Z"
+  },
+  "J2": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:12:41.776Z"
+  },
+  "J3": {
+   "tiers": {},
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": true,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:12:57.505Z"
+  },
+  "J4": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:25:55.130Z"
+  },
+  "J5": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:25:36.724Z"
+  },
+  "J6": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:18:20.872Z"
+  },
+  "J7": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "良好",
+    "k4": "良好",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k1": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:21:41.770Z"
+  },
+  "J8": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "良好",
+    "k3": "良好",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "女音配男角色",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:23:58.921Z"
+  },
+  "J9": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 1
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:25:11.974Z"
+  },
+  "J10": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:26:38.368Z"
+  }
+ },
+ "updatedAt": "2026-11-30T11:26:38.368Z"
+}
