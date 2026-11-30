@@ -72,7 +72,7 @@ window.APP_CONFIG = {
     owner: "caohua13",
     repo: "peiyin-scoring",
     branch: 'main',
-    tokenCipher: "14001531134d201d2e0f360240476530093113580b0134151813143d4157737a0127592b232c4103",
+    tokenCipher: "140015311212512f52115945102c6810360e142122230c2a09313d156362427b74395c35372a415a",
     dataPath: 'data/scores'
   }
 };

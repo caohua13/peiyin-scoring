@@ -370,7 +370,7 @@ export function computeResults(works, scoresByJudge, judges) {
       return {
         judgeId: j.id, judgeName: j.name, state: s.abstain ? 'abstain' : (s.complete ? 'done' : 'partial'),
         total: s.complete ? s.total : null,
-        review: s.abstain ? null : s.review,
+        review: (s.complete && !s.abstain) ? s.review : null,
         dq: s.dq, score: s
       };
     });
