@@ -29,16 +29,17 @@
     "k2": "优秀"
    },
    "adjust": {
-    "k1": 1
+    "k1": 1,
+    "k2": 1
    },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T07:53:22.721Z"
+   "savedAt": "2026-11-30T07:53:27.115Z"
   }
  },
- "updatedAt": "2026-11-30T07:53:22.721Z",
- "cachedAt": "2026-11-30T07:53:12.484Z"
+ "updatedAt": "2026-11-30T07:53:27.115Z",
+ "cachedAt": "2026-11-30T07:53:22.721Z"
 }
