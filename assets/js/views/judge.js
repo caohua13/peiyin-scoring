@@ -1,7 +1,7 @@
 /* ============================================================
    views/judge.js —— 评委端：作品列表 + 视频播放 + 评分表
    ============================================================ */
-import { TRACKS, TRACK_MAP, computeItemScore, computeDim, TIER_RATE } from '../rules.js';
+import { TRACKS, TRACK_MAP, computeItemScore, computeDim, TIER_RATE, computeAutoDeduct } from '../rules.js';
 import { h, icon, clear, toast, debounce, modal, fmtDuration, fmtTime, fmtDurationCN } from '../ui.js';
 import { openRulebook } from './rulebook.js';
 
@@ -483,7 +483,6 @@ export function renderJudge(root, ctx) {
 
     const quick = [
       { label: '无扣分', v: 0 },
-      { label: '时长异常', v: -5 },
       { label: '音画严重不达标', v: -10 },
       { label: '史实/导向偏差（中）', v: -15 },
       { label: '史实/导向偏差（重）', v: -20 }
@@ -514,25 +513,9 @@ export function renderJudge(root, ctx) {
     dqSwitch.addEventListener('change', () => { draft.dq = dqSwitch.checked; onDraftChange(work, true); });
     abstainSwitch.addEventListener('change', () => { draft.abstain = abstainSwitch.checked; onDraftChange(work, true); });
 
-    const reviewChips = h('div', { class: 'extra-chips', style: { marginBottom: '0' } });
-    const reviewInput = h('input', { class: 'mini-num', type: 'text', inputmode: 'decimal', value: draft.review ? String(draft.review) : '0' });
-    [0, 1, 2, 3, 4, 5, 6].forEach(v => {
-      const b = h('button', { class: 'extra-chip' }, String(v));
-      b.addEventListener('click', () => { draft.review = v; reviewInput.value = String(v); syncReview(); onDraftChange(work, true); });
-      reviewChips.appendChild(b);
-    });
-    function syncReview() {
-      reviewChips.querySelectorAll('.extra-chip').forEach((b, i) => b.classList.toggle('on', Number(draft.review) === i));
-    }
-    syncReview();
-    reviewInput.addEventListener('input', () => {
-      let v = Number(reviewInput.value);
-      if (!isFinite(v)) v = 0;
-      draft.review = Math.max(0, Math.min(6, v));
-      syncReview(); onDraftChange(work, true);
-    });
+    // 复核分已取消（同分排序改用「极端分歧度」），不再采集
 
-    const noteArea = h('textarea', { placeholder: '可填写评分理由 / 加减分依据（选填，评分表要求每份评分表填写加减分理由）', rows: 2 });
+    const noteArea = h('textarea', { placeholder: '请填写加减分理由（评分表要求每份评分表填写；填写增减分时建议说明依据）', rows: 2 });
     noteArea.value = draft.note || '';
     // 输入即写入草稿（不防抖），保存动作本身仍然防抖，避免“打完字立刻保存/切换”丢评语
     noteArea.addEventListener('input', () => {
@@ -546,16 +529,22 @@ export function renderJudge(root, ctx) {
     activeNoteEl = noteArea;
     activeNoteWorkId = work.id;
 
-    box.appendChild(h('div', { class: 'extra-title' }, icon('alert', 13), '额外扣分', h('span', { class: 'hint' }, '符合“六、额外扣分项”情形时填写，计入总分')));
+    // 系统自动扣分提示（客观项，无需评委填写）
+    const autoInfo = (typeof computeAutoDeduct === 'function') ? computeAutoDeduct(work) : { items: [], total: 0 };
+    if (autoInfo.total < 0) {
+      box.appendChild(h('div', { class: 'auto-deduct-box' },
+        icon('info', 13),
+        h('span', {}, h('b', {}, '系统自动扣分 ' + autoInfo.total + ' 分'), '：' + autoInfo.items.map(x => x.label).join('；') + '（所有评委统一执行，无需重复填写）')
+      ));
+    }
+    box.appendChild(h('div', { class: 'extra-title' }, icon('alert', 13), '额外扣分', h('span', { class: 'hint' }, '以下为主观判断项；时长异常已由系统自动判定')));
     box.appendChild(chipWrap);
     box.appendChild(h('div', { class: 'extra-row' },
       h('label', { class: 'field-inline' }, '自定义扣分', deductInput, '分'),
       h('label', { class: 'switch' }, dqSwitch, h('span', { class: 'track' }), h('span', {}, '标记取消资格（DQ）')),
       h('label', { class: 'switch' }, abstainSwitch, h('span', { class: 'track' }), h('span', {}, '本人需回避该作品'))
     ));
-    box.appendChild(h('div', { class: 'extra-title', style: { marginTop: '11px' } }, icon('star', 13), '复核分', h('span', { class: 'hint' }, '仅用于同分排序，不计入总分（0–6 分）')));
-    box.appendChild(h('div', { class: 'extra-row' }, reviewChips,
-      h('label', { class: 'field-inline' }, '精确分值', reviewInput, '分')));
+    // 复核分已按新规则取消（同分排序改用「极端分歧度」），不再采集
     box.appendChild(h('div', { class: 'note-row' }, noteArea));
     return box;
   }

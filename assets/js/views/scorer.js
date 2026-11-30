@@ -272,14 +272,14 @@ export function renderScorer(root, ctx) {
     const panel = h('div', { class: 'panel' },
       h('div', { class: 'panel-head' },
         h('div', { class: 'panel-title' }, icon('chart', 16), '统分汇总表', h('span', { class: 'panel-sub' }, '9 位评委去一高一低取平均 · 保留两位小数')),
-        h('div', { class: 'panel-sub' }, '排名：①总排名 ②赛道排名（同分依次比复核分、剩余有效分）')
+        h('div', { class: 'panel-sub' }, '排名：①总排名 ②赛道排名（同分比极端分歧度、剩余有效分）')
       )
     );
     panel.appendChild(trackTabs);
     panel.appendChild(h('div', { class: 'legend' },
-      h('span', {}, '最终得分 =（9 位评委总分 − 最高分 − 最低分）÷ 7'),
-      h('span', {}, '• 复核分均分 = 各评委复核分算术平均（不去极值），仅用于同分排序'),
-      h('span', {}, '• 同分先比复核分均分 → 再去极值平均分 → 剩余有效分逐位比较 → 系统随机'),
+      h('span', {}, '最终得分 =（9 位评委总分 − 最高分 − 最低分）÷ 7 + 系统自动扣分'),
+      h('span', {}, '• 系统自动扣分：时长异常等客观项，所有评委统一执行'),
+      h('span', {}, '• 同分排序：极端分歧度（去高去低之差）→ 去极值平均分 → 剩余有效分逐位比较 → 系统随机'),
       h('span', {}, '• 标注 "回避" 的作品按剩余评委去极值计算'),
       h('span', {}, '• DQ = 取消资格，不参与排名')
     ));
@@ -295,7 +295,7 @@ export function renderScorer(root, ctx) {
         h('th', { rowspan: 2 }, '去高'),
         h('th', { rowspan: 2 }, '去低'),
         h('th', { rowspan: 2 }, '均分'),
-        h('th', { rowspan: 2 }, '复核分均分'),
+        h('th', { rowspan: 2 }, '系统扣分'),
         h('th', { rowspan: 2 }, '最终得分'),
         h('th', { rowspan: 2 }, '总排名'),
         h('th', { rowspan: 2 }, '赛道排名')
@@ -324,7 +324,7 @@ export function renderScorer(root, ctx) {
       tr.appendChild(h('td', {}, r.high != null ? r.high.toFixed(1) : '—'));
       tr.appendChild(h('td', {}, r.low != null ? r.low.toFixed(1) : '—'));
       tr.appendChild(h('td', { class: 't-avg' }, r.finalRaw != null ? r.finalRaw.toFixed(2) : '—'));
-      tr.appendChild(h('td', {}, r.reviewAvg != null ? r.reviewAvg.toFixed(2) : '—'));
+      tr.appendChild(h('td', { style: { color: r.autoDeduct && r.autoDeduct.total < 0 ? 'var(--primary)' : 'var(--text-4)' } }, r.autoDeduct && r.autoDeduct.total < 0 ? String(r.autoDeduct.total) : '—'));
       tr.appendChild(h('td', { class: 't-final' }, r.final != null ? r.final.toFixed(2) : '—'));
       tr.appendChild(h('td', {}, r.dq ? h('span', { class: 'chip chip-red' }, 'DQ') : (r.rank ? h('span', { class: 'rank-badge' + (r.rank <= 3 ? ' r' + r.rank : '') }, String(r.rank)) : '—')));
       tr.appendChild(h('td', {}, r.trackRank ? String(r.trackRank) : '—'));
@@ -398,7 +398,7 @@ export function renderScorer(root, ctx) {
       tableEl.appendChild(h('thead', {}, h('tr', {},
         h('th', { style: { width: '72px' } }, '评委'),
         h('th', { style: { width: '64px' } }, '总分'),
-        h('th', { style: { width: '64px' } }, '复核分'),
+        h('th', { style: { width: '64px' } }, '系统扣分'),
         h('th', { style: { width: '60px' } }, '状态'),
         h('th', {}, '评语 / 加减分理由')
       )));
@@ -445,7 +445,7 @@ export function renderScorer(root, ctx) {
       h('span', { class: 'muted' }, row.work),
       h('span', { class: 'chip chip-blue' }, row.trackName),
       row.final != null ? h('span', { class: 'chip chip-green' }, `最终 ${row.final.toFixed(2)}`) : h('span', { class: 'chip' }, '尚未收齐'),
-      row.reviewAvg != null ? h('span', { class: 'chip' }, `复核分均分 ${row.reviewAvg.toFixed(2)}`) : null
+      row.autoDeduct && row.autoDeduct.total < 0 ? h('span', { class: 'chip chip-orange' }, `系统扣分 ${row.autoDeduct.total}`) : null
     ));
 
     // ---- 取消资格裁定区（统分员最终决定权）----
@@ -506,7 +506,7 @@ export function renderScorer(root, ctx) {
       ...dims.map((d, i) => h('th', { title: d.name }, `${i + 1}`)),
       h('th', {}, '额外扣分'),
       h('th', {}, '合计'),
-      h('th', {}, '复核分'),
+      h('th', {}, '系统扣分'),
       h('th', { style: { minWidth: '180px' } }, '评语 / 备注')
     )));
     const tbody = h('tbody', {});
@@ -527,7 +527,7 @@ export function renderScorer(root, ctx) {
         ...dimCells,
         h('td', { class: 'num' }, s.extraDeduct ? String(s.extraDeduct) : '0'),
         h('td', { class: 'num' }, cell.total != null ? cell.total.toFixed(1) : (s.subtotal ? s.subtotal.toFixed(1) + '*' : '—')),
-        h('td', { class: 'num' }, s.review),
+        h('td', { class: 'num', style: { color: r.autoDeduct && r.autoDeduct.total < 0 ? 'var(--primary)' : 'inherit' } }, r.autoDeduct && r.autoDeduct.total < 0 ? String(r.autoDeduct.total) : '0'),
         h('td', { class: 'cmt-note' + (s.note ? '' : ' empty') }, s.note || '—')
       ));
     });
@@ -569,7 +569,7 @@ export function renderScorer(root, ctx) {
           h('div', { class: 'pc-team' }, r.team),
           h('div', { class: 'pc-work' }, r.code + ' · ' + r.work),
           h('div', { class: 'pc-score' }, r.final.toFixed(2)),
-          h('div', { style: { fontSize: '10.5px', color: 'var(--text-3)', marginTop: '2px' } }, '复核分均分 ' + (r.reviewAvg != null ? r.reviewAvg.toFixed(2) : '—'))
+          h('div', { style: { fontSize: '10.5px', color: 'var(--text-3)', marginTop: '2px' } }, '极端分歧度 ' + (r.high != null && r.low != null ? (r.high - r.low).toFixed(1) : '—'))
         ));
       });
       body.appendChild(podium);
@@ -591,7 +591,7 @@ export function renderScorer(root, ctx) {
             h('span', {}, '·'),
             h('span', {}, '有效评委 ' + r.count + ' 人'),
             h('span', {}, '·'),
-            h('span', {}, '复核分均分 ' + (r.reviewAvg != null ? r.reviewAvg.toFixed(2) : '—')),
+            h('span', {}, '极端分歧度 ' + (r.high != null && r.low != null ? (r.high - r.low).toFixed(1) : '—')),
             state.rankTrack === 'ALL' ? h('span', { class: 'chip chip-blue' }, '赛道第 ' + (r.trackRank || '—') + ' 名') : null
           )
         ),
@@ -615,7 +615,7 @@ export function renderScorer(root, ctx) {
   /* ---------------- 导出 ---------------- */
   function exportCSV() {
     if (!state.results) { toast('数据尚未就绪'); return; }
-    const header = ['队伍名称', '作品名称', '赛道', '赛道作品编号', ...judges.map(j => j.name), '去高', '去低', '复核分均分', '最终得分', '总排名', '赛道排名', '备注'];
+    const header = ['队伍名称', '作品名称', '赛道', '赛道作品编号', ...judges.map(j => j.name), '去高', '去低', '系统扣分', '最终得分', '总排名', '赛道排名', '备注'];
     const rows = [header];
     state.results.rows.slice().sort((a, b) => {
       if (a.rank == null && b.rank == null) return a.code.localeCompare(b.code);
@@ -629,7 +629,7 @@ export function renderScorer(root, ctx) {
         line.push(c && c.state === 'done' && c.total != null ? c.total.toFixed(2) : c && c.state === 'abstain' ? '回避' : '');
       });
       line.push(r.high != null ? r.high.toFixed(2) : '', r.low != null ? r.low.toFixed(2) : '');
-      line.push(r.reviewAvg != null ? r.reviewAvg.toFixed(2) : '', r.final != null ? r.final.toFixed(2) : '');
+      line.push(r.autoDeduct && r.autoDeduct.total ? String(r.autoDeduct.total) : '', r.final != null ? r.final.toFixed(2) : '');
       line.push(r.rank != null ? r.rank : '', r.trackRank != null ? r.trackRank : '', r.dq ? 'DQ' : '');
       rows.push(line);
     });

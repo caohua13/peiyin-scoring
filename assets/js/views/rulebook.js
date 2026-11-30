@@ -101,13 +101,18 @@ function tabTrack(track) {
 }
 
 function tabDeduction() {
+  const autoRules = [
+    ['时长不足 3 分钟或超过 8 分钟', '−5（系统自动判定，所有评委统一执行）'],
+    ['画面或声音严重不达标，无法正常观看', '−10（评委判断）'],
+    ['内容存在明显史实错误或政治导向偏差', '−10 ~ −20（评委判断）'],
+    ['脚本抄袭、搬运他人成品、AI 直接生成未经加工', '建议取消，由统分员最终裁定'],
+    ['配音使用 AI 语音合成、变声软件或他人代配', '建议取消，由统分员最终裁定']
+  ];
   return [
     section('额外扣分项（计入总分）',
-      table(['情形', '扣分'], EXTRA_DEDUCTIONS.map(d => [
-        d.label,
-        { text: d.dq ? '取消参赛资格' : String(d.value).replace('-', '−'), cls: 'rb-delta neg' }
-      ])),
-      callout('符合取消参赛资格情形的，仍照常打分给出成绩，但在统分与排名中标注 DQ，不参与名次。', 'warn')
+      table(['情形', '扣分'], autoRules.map(r => [r[0], { text: r[1], cls: 'rb-delta neg' }])),
+      callout('「时长异常」由系统根据提交视频自动判定，所有评委统一执行，评委无需重复填写；其余情形由评委自行判断填写。', 'warn'),
+      callout('取消资格：评委标记仅为「建议」，最终由统分员裁定并记录理由。', 'warn')
     ),
     section('同分复核项（仅用于同分排序，不计入总分）',
       table(['情形', '加分'], REVIEW_BONUSES.map(d => [

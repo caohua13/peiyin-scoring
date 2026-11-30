@@ -262,11 +262,11 @@ export const REVIEW_BONUSES = [
 export const SCORING_NOTES = [
   '每位评委对每件作品按所属赛道的 6 个维度打分：先勾选档位（优秀 / 良好 / 合格，档位自带基础分），再在该维度内自主增减分数。',
   '每个维度最终得分 = 档位基础分 + 增减分，不得超出该项满分，不得低于 0 分；合计满分为 100 分。',
-  '额外扣分计入总分；符合“取消参赛资格”情形的，照常给出分数，但在统分与排名中标注 DQ（不参与名次）。',
-  '复核分不计入总分；复核分均分 = 各评委复核分的算术平均（不参与去极值），仅用于同分排序。',
+  '额外扣分计入总分；其中「时长异常」由系统自动判定并统一扣分，避免同一事实出现不同判断。',
+  '符合「取消参赛资格」情形的，由评委标记为建议，最终由统分员裁定；裁定为取消资格的作品照常列出分数，但不参与排名。',
   '统分公式：最终得分 =（9 位评委总分 − 一个最高分 − 一个最低分）÷ 7，保留两位小数。',
-  '回避规则：评委遇本人指导、带班或亲属所在队伍须主动回避，该作品按剩余评委去一高一低后计算（复核分均分同样只统计有效评委）；有效分不足 3 个时不去极值，直接取平均。',
-  '同分排序：先比复核分均分；复核分均分相同，比去极值后的平均分；仍相同则依次比较剩余有效分中的第二高分、第三高分……全部相同者由系统随机决定。'
+  '回避规则：评委遇本人指导、带班或亲属所在队伍须主动回避，该作品按剩余评委去一高一低后计算；有效分不足 3 个时不去极值，直接取平均。',
+  '同分排序：① 先比「极端分歧度」（去掉的最高分与最低分之差，越小说明评委越一致）；② 相同比去极值后的平均分（未四舍五入）；③ 仍相同则依次比较剩余有效分中的第二高分、第三高分……；④ 全部相同者由系统随机决定。'
 ];
 
 /* ============================================================
@@ -300,16 +300,15 @@ export const RULE_METHOD = {
 /** 八、统分汇总表口径 */
 export const RULE_TALLY = {
   formula: '最终得分 =（9 位评委总分 − 一个最高分 − 一个最低分）÷ 7（保留两位小数）',
-  reviewFormula: '复核分均分 = 各评委复核分之和 ÷ 有效评委数（算术平均，不去极值、不计入总分，仅用于同分排序）',
+  reviewFormula: '已取消复核分：同分排序改按 ① 极端分歧度（去高去低之差，越小越优先）→ ② 去极值平均分（未四舍五入）→ ③ 剩余有效分逐位比较 → ④ 系统稳定随机。',
   columns: [
     ['队伍名称 / 作品名称', '来自报名登记表'],
     ['赛道作品编号', '如 Xx01、J13'],
     ['评1 ~ 评9', '各评委对该作品的合计总分（含额外扣分）'],
     ['去高 / 去低', '9 个分数中的最高分与最低分，不参与平均'],
     ['均分', '去极值后 7 个有效分的算术平均（未四舍五入）'],
-    ['复核分均分', '各评委复核分的算术平均（不去极值），仅用于同分排序'],
     ['最终得分', '均分保留两位小数'],
-    ['总排名 / 赛道排名', '全部赛道合并排名 + 所属赛道内排名；同分按复核分均分 → 去极值平均分 → 剩余有效分从高到低逐位比较 → 系统随机']
+    ['总排名 / 赛道排名', '全部赛道合并排名 + 所属赛道内排名；同分按 极端分歧度 → 去极值平均分 → 剩余有效分逐位比较 → 系统随机']
   ]
 };
 
@@ -459,11 +458,15 @@ export function computeResults(works, scoresByJudge, judges) {
     // 复核分不加权去极值，直接取 9 位评委（回避者剔除）复核分的算术平均
     const reviewRaw = plainAvg(cells.filter(c => c.state === 'done' && typeof c.review === 'number').map(c => c.review));
 
+    // 系统自动扣分（客观项）
+    const auto = computeAutoDeduct(work);
     const judgeDq = cells.some(c => c.dq);
     // 统分员最终裁定优先（final 决定权在统分员），评委标记仅作为「建议」
     const final_ = work.dqFinal || null;
     const dq = final_ ? !!final_.dq : judgeDq;
-    const final = trim.avg == null ? null : round2(trim.avg);
+    const finalAdj = trim.avg == null ? null : clamp(trim.avg + auto.total, 0, 100);
+    const final = finalAdj == null ? null : round2(finalAdj);
+    const finalRaw = finalAdj;
     const reviewAvg = reviewRaw == null ? null : round2(reviewRaw);
 
     return {
@@ -481,9 +484,10 @@ export function computeResults(works, scoresByJudge, judges) {
       dqBy: final_ ? final_.by : '',
       dqAt: final_ ? final_.at : '',
       dqVoteCount: cells.filter(c => c.dq).length,
+      autoDeduct: auto,
       missing: !!work.missing,
       completeAll: valid.length === judges.length,
-      tieKey: [final || 0, reviewAvg || 0, reviewRaw || 0, trim.avg || 0, ...trim.used.slice().sort(sortDesc)],
+      tieKey: [final || 0, reviewAvg || 0, reviewRaw || 0, finalRaw || 0, ...trim.used.slice().sort(sortDesc)],
       rnd: seededRandom(work.id)
     };
   });
@@ -508,12 +512,38 @@ export function computeResults(works, scoresByJudge, judges) {
   return { rows, overall, byTrack, dqList, pending, judges };
 }
 
+
+/* ---------- 系统自动扣分（客观可判定项）----------
+   对应评分表「六、额外扣分项」中可客观判定的情形：
+   · 时长不足 3 分钟或超过 8 分钟 → 系统统一扣 5 分（不依赖评委主观判断）
+   其余情形（音画严重不达标、史实/导向偏差）仍需评委人工判断。
+*/
+export const AUTO_DEDUCT_RULES = [
+  { key: 'duration', label: '时长不足 3 分钟或超过 8 分钟', value: -5, desc: '由系统自动判定，所有评委统一执行，避免同一事实出现不同判断' }
+];
+
+export function computeAutoDeduct(work) {
+  const list = [];
+  let total = 0;
+  const dur = Number(work && work.durationSec) || 0;
+  if (dur > 0 && (dur < 180 || dur > 480)) {
+    list.push({
+      key: 'duration',
+      label: (dur < 180 ? '时长不足 3 分钟' : '时长超过 8 分钟') + '（' + Math.floor(dur / 60) + ':' + String(Math.round(dur % 60)).padStart(2, '0') + '）',
+      value: -5
+    });
+    total += -5;
+  }
+  return { items: list, total };
+}
+
 export function compareRows(a, b) {
   // 1 最终得分（去极值平均，保留两位小数）
   if ((b.final || 0) !== (a.final || 0)) return (b.final || 0) - (a.final || 0);
-  // 2 同分先比复核分均分（9 位评委复核分算术平均，不去极值）
-  if ((b.reviewAvg || 0) !== (a.reviewAvg || 0)) return (b.reviewAvg || 0) - (a.reviewAvg || 0);
-  if ((b.reviewRaw || 0) !== (a.reviewRaw || 0)) return (b.reviewRaw || 0) - (a.reviewRaw || 0);
+  // 2 同分：先比「极端分歧度」（去掉的最高分与最低分之差，越小越好 = 评委越一致）
+  const spreadA = (a.high != null && a.low != null) ? (a.high - a.low) : 0;
+  const spreadB = (b.high != null && b.low != null) ? (b.high - b.low) : 0;
+  if (spreadA !== spreadB) return spreadA - spreadB;
   // 3 相同比去极值后的平均分（未四舍五入）
   if ((b.finalRaw || 0) !== (a.finalRaw || 0)) return (b.finalRaw || 0) - (a.finalRaw || 0);
   // 4 仍相同：依次比较剩余有效分中的第二高分、第三高分……（去极值后的有效分从高到低逐位比较）
