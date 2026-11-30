@@ -263,10 +263,10 @@ export const SCORING_NOTES = [
   '每位评委对每件作品按所属赛道的 6 个维度打分：先勾选档位（优秀 / 良好 / 合格，档位自带基础分），再在该维度内自主增减分数。',
   '每个维度最终得分 = 档位基础分 + 增减分，不得超出该项满分，不得低于 0 分；合计满分为 100 分。',
   '额外扣分计入总分；符合“取消参赛资格”情形的，照常给出分数，但在统分与排名中标注 DQ（不参与名次）。',
-  '复核分仅用于同分排序，不计入总分。',
+  '复核分不计入总分；复核分均分 = 各评委复核分的算术平均（不参与去极值），仅用于同分排序。',
   '统分公式：最终得分 =（9 位评委总分 − 一个最高分 − 一个最低分）÷ 7，保留两位小数。',
-  '回避规则：评委遇本人指导、带班或亲属所在队伍须主动回避，该作品按剩余评委去一高一低后计算；有效分不足 3 个时不去极值，直接取平均。',
-  '同分排序：先比复核分均分；相同比去极值后的平均分；仍相同则依次比较剩余有效分中的第二高分、第三高分……全部相同者由系统随机决定。'
+  '回避规则：评委遇本人指导、带班或亲属所在队伍须主动回避，该作品按剩余评委去一高一低后计算（复核分均分同样只统计有效评委）；有效分不足 3 个时不去极值，直接取平均。',
+  '同分排序：先比复核分均分；复核分均分相同，比去极值后的平均分；仍相同则依次比较剩余有效分中的第二高分、第三高分……全部相同者由系统随机决定。'
 ];
 
 /* ============================================================
@@ -300,15 +300,16 @@ export const RULE_METHOD = {
 /** 八、统分汇总表口径 */
 export const RULE_TALLY = {
   formula: '最终得分 =（9 位评委总分 − 一个最高分 − 一个最低分）÷ 7（保留两位小数）',
+  reviewFormula: '复核分均分 = 各评委复核分之和 ÷ 有效评委数（算术平均，不去极值、不计入总分，仅用于同分排序）',
   columns: [
     ['队伍名称 / 作品名称', '来自报名登记表'],
     ['赛道作品编号', '如 Xx01、J13'],
     ['评1 ~ 评9', '各评委对该作品的合计总分（含额外扣分）'],
     ['去高 / 去低', '9 个分数中的最高分与最低分，不参与平均'],
     ['均分', '去极值后 7 个有效分的算术平均（未四舍五入）'],
-    ['复核分均分', '各评委复核分的去极值平均，仅用于同分排序'],
+    ['复核分均分', '各评委复核分的算术平均（不去极值），仅用于同分排序'],
     ['最终得分', '均分保留两位小数'],
-    ['总排名 / 赛道排名', '全部赛道合并排名 + 所属赛道内排名']
+    ['总排名 / 赛道排名', '全部赛道合并排名 + 所属赛道内排名；同分按复核分均分 → 去极值平均分 → 剩余有效分从高到低逐位比较 → 系统随机']
   ]
 };
 
@@ -398,6 +399,13 @@ export function computeItemScore(item, trackId) {
   };
 }
 
+/** 算术平均（不取极值；用于复核分均分） */
+export function plainAvg(values) {
+  const arr = values.filter(v => typeof v === 'number' && isFinite(v));
+  if (!arr.length) return null;
+  return arr.reduce((s, v) => s + v, 0) / arr.length;
+}
+
 /** 去极值平均 */
 export function trimmedAvg(values) {
   const arr = values.filter(v => typeof v === 'number' && isFinite(v)).slice().sort((a, b) => a - b);
@@ -447,11 +455,13 @@ export function computeResults(works, scoresByJudge, judges) {
     const valid = cells.filter(c => c.state === 'done' && typeof c.total === 'number');
     const totals = valid.map(c => c.total);
     const trim = trimmedAvg(totals);
-    const reviewTrim = trimmedAvg(cells.filter(c => typeof c.review === 'number' && c.state !== 'none' && c.state !== 'abstain').map(c => c.review));
+    // 复核分均分：按评分说明「加分项与扣分项在均分之后计算，不参与去极值运算」
+    // 复核分不加权去极值，直接取 9 位评委（回避者剔除）复核分的算术平均
+    const reviewRaw = plainAvg(cells.filter(c => c.state === 'done' && typeof c.review === 'number').map(c => c.review));
 
     const dq = cells.some(c => c.dq);
     const final = trim.avg == null ? null : round2(trim.avg);
-    const reviewAvg = reviewTrim.avg == null ? null : round2(reviewTrim.avg);
+    const reviewAvg = reviewRaw == null ? null : round2(reviewRaw);
 
     return {
       workId: work.id, code: work.code, track: work.track, trackName: track ? track.name : '',
@@ -460,11 +470,11 @@ export function computeResults(works, scoresByJudge, judges) {
       high: trim.high, low: trim.low,
       count: totals.length,
       final, finalRaw: trim.avg,
-      reviewAvg, reviewRaw: reviewTrim.avg,
+      reviewAvg, reviewRaw,
       dq,
       missing: !!work.missing,
       completeAll: valid.length === judges.length,
-      tieKey: [final || 0, reviewAvg || 0, trim.avg || 0, ...trim.used.slice().sort(sortDesc)],
+      tieKey: [final || 0, reviewAvg || 0, reviewRaw || 0, trim.avg || 0, ...trim.used.slice().sort(sortDesc)],
       rnd: seededRandom(work.id)
     };
   });
@@ -490,14 +500,15 @@ export function computeResults(works, scoresByJudge, judges) {
 }
 
 export function compareRows(a, b) {
-  // 1 最终得分
+  // 1 最终得分（去极值平均，保留两位小数）
   if ((b.final || 0) !== (a.final || 0)) return (b.final || 0) - (a.final || 0);
-  // 2 复核分均分
+  // 2 同分先比复核分均分（9 位评委复核分算术平均，不去极值）
   if ((b.reviewAvg || 0) !== (a.reviewAvg || 0)) return (b.reviewAvg || 0) - (a.reviewAvg || 0);
-  // 3 未四舍五入的均分
+  if ((b.reviewRaw || 0) !== (a.reviewRaw || 0)) return (b.reviewRaw || 0) - (a.reviewRaw || 0);
+  // 3 相同比去极值后的平均分（未四舍五入）
   if ((b.finalRaw || 0) !== (a.finalRaw || 0)) return (b.finalRaw || 0) - (a.finalRaw || 0);
-  // 4 剩余有效分从高到低逐位比较
-  const aa = a.tieKey.slice(3), bb = b.tieKey.slice(3);
+  // 4 仍相同：依次比较剩余有效分中的第二高分、第三高分……（去极值后的有效分从高到低逐位比较）
+  const aa = a.tieKey.slice(4), bb = b.tieKey.slice(4);
   const len = Math.max(aa.length, bb.length);
   for (let i = 0; i < len; i++) {
     const x = aa[i] == null ? -1 : aa[i];
