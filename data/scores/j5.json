@@ -1,0 +1,19 @@
+{
+ "judgeId": "j5",
+ "items": {
+  "Xx01": {
+   "tiers": {
+    "k1": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T07:37:52.237Z"
+  }
+ },
+ "updatedAt": "2026-11-30T07:37:52.237Z",
+ "cachedAt": "2026-11-30T07:37:31.002Z"
+}
