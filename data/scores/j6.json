@@ -20,11 +20,11 @@
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T09:56:27.972Z"
+   "savedAt": "2026-11-30T11:43:16.494Z"
   },
   "G2": {
    "tiers": {
-    "k2": "良好",
+    "k2": "合格",
     "k1": "良好",
     "k3": "合格",
     "k4": "良好",
@@ -39,8 +39,23 @@
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T09:57:48.059Z"
+   "savedAt": "2026-11-30T11:44:13.725Z"
+  },
+  "G3": {
+   "tiers": {
+    "k1": "良好",
+    "k2": "良好",
+    "k3": "良好",
+    "k4": "良好"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:44:59.868Z"
   }
  },
- "updatedAt": "2026-11-30T09:57:48.059Z"
+ "updatedAt": "2026-11-30T11:44:59.868Z"
 }

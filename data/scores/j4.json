@@ -11,7 +11,7 @@
     "k6": "优秀"
    },
    "adjust": {
-    "k2": 0,
+    "k2": -2,
     "k1": 0,
     "k3": 1,
     "k5": 1,
@@ -22,7 +22,7 @@
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T11:18:56.964Z"
+   "savedAt": "2026-11-30T11:31:10.685Z"
   },
   "J2": {
    "tiers": {
@@ -51,7 +51,7 @@
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T11:12:57.505Z"
+   "savedAt": "2026-11-30T11:55:00.930Z"
   },
   "J4": {
    "tiers": {
@@ -172,14 +172,791 @@
     "k5": "优秀",
     "k6": "优秀"
    },
+   "adjust": {
+    "k1": 2,
+    "k2": 1,
+    "k3": 2,
+    "k4": 2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:30:29.099Z"
+  },
+  "J11": {
+   "tiers": {
+    "k6": "优秀",
+    "k5": "优秀",
+    "k4": "优秀",
+    "k3": "优秀",
+    "k2": "优秀",
+    "k1": "优秀"
+   },
+   "adjust": {
+    "k2": -2
+   },
+   "extraDeduct": -5,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:32:40.908Z"
+  },
+  "J12": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k1": 2,
+    "k2": 4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:40:15.798Z"
+  },
+  "J13": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5,
+    "k3": 0,
+    "k4": 0
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "中间部分没配成功，开头非常好",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:43:22.953Z"
+  },
+  "J14": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:44:07.838Z"
+  },
+  "Xx01": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 6,
+    "k1": 2,
+    "k3": 2,
+    "k4": 0,
+    "k5": 0
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:46:54.286Z"
+  },
+  "Xx02": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k6": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:48:55.942Z"
+  },
+  "Xx03": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:51:56.752Z"
+  },
+  "Xx04": {
+   "tiers": {
+    "k6": "优秀",
+    "k5": "优秀",
+    "k4": "优秀",
+    "k3": "优秀",
+    "k2": "优秀",
+    "k1": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:52:59.258Z"
+  },
+  "Xx05": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:53:19.093Z"
+  },
+  "G1": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "良好",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:56:05.236Z"
+  },
+  "G2": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:57:08.629Z"
+  },
+  "G3": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -1
+   },
+   "extraDeduct": -5,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T11:58:27.505Z"
+  },
+  "G12": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:01:31.073Z"
+  },
+  "G14": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 0
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:03:16.244Z"
+  },
+  "G17": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:03:41.202Z"
+  },
+  "G18": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:04:11.512Z"
+  },
+  "G19": {
+   "tiers": {
+    "k2": "优秀",
+    "k1": "优秀",
+    "k3": "优秀",
+    "k5": "优秀",
+    "k4": "优秀",
+    "k6": "优秀"
+   },
    "adjust": {},
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T11:26:38.368Z"
+   "savedAt": "2026-11-30T12:05:07.986Z"
+  },
+  "G20": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 1,
+    "k1": 2,
+    "k6": 0,
+    "k5": 1,
+    "k4": 2,
+    "k3": 2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:07:04.850Z"
+  },
+  "G25": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -6
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:13:48.800Z"
+  },
+  "G27": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:55.546Z"
+  },
+  "G30": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5,
+    "k3": -3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:56.256Z"
+  },
+  "G31": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 5,
+    "k3": 1
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:57.071Z"
+  },
+  "G28": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:55.788Z"
+  },
+  "G29": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:55.921Z"
+  },
+  "G26": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 3,
+    "k3": 3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:54.976Z"
+  },
+  "G24": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -5
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:37:40.125Z"
+  },
+  "G23": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": true,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:35:27.101Z"
+  },
+  "G4": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:41:58.153Z"
+  },
+  "G5": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k6": "优秀",
+    "k5": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:42:52.364Z"
+  },
+  "G6": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:51:26.919Z"
+  },
+  "G22": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 4,
+    "k3": 2,
+    "k4": 1
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:52:09.994Z"
+  },
+  "G21": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T12:56:00.457Z"
+  },
+  "G8": {
+   "tiers": {
+    "k2": "优秀",
+    "k1": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 0
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:03:38.568Z"
+  },
+  "G9": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": 8,
+    "k3": 2
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:06:35.521Z"
+  },
+  "G7": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:10:10.794Z"
+  },
+  "G10": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:11:07.861Z"
+  },
+  "G11": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:11:38.428Z"
+  },
+  "G13": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -4
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:33:09.589Z"
+  },
+  "G15": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -6
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:33:30.373Z"
+  },
+  "G16": {
+   "tiers": {
+    "k1": "优秀",
+    "k2": "优秀",
+    "k3": "优秀",
+    "k4": "优秀",
+    "k5": "优秀",
+    "k6": "优秀"
+   },
+   "adjust": {
+    "k2": -3
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T13:34:06.756Z"
   }
  },
- "updatedAt": "2026-11-30T11:26:38.368Z"
+ "updatedAt": "2026-11-30T13:35:57.071Z"
 }
