@@ -57,10 +57,10 @@
     },
     "durationSource": "ffprobe -show_entries format=duration -of json（源视频，非转码文件）",
     "durationNote": "durationSec 取自 作品原始 下的源 mp4，保留 1 位小数。",
-    "deployedAt": "2026-11-30T09:29:16.040Z",
+    "deployedAt": "2026-11-30T11:06:04.607Z",
     "releaseUrl": "https://github.com/caohua13/peiyin-scoring/releases/tag/v1.0",
     "hosting": "github-pages",
-    "gReady": 13
+    "gReady": 31
   },
   "works": [
     {
@@ -184,10 +184,10 @@
       "durationSec": 406,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G4.mp4",
         "poster": "assets/video/G4.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G5",
@@ -219,10 +219,10 @@
       "durationSec": 345.8,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G5.mp4",
         "poster": "assets/video/G5.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G6",
@@ -254,10 +254,10 @@
       "durationSec": 328.2,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G6.mp4",
         "poster": "assets/video/G6.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G7",
@@ -295,10 +295,10 @@
       "durationSec": 357.5,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G7.mp4",
         "poster": "assets/video/G7.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G8",
@@ -348,10 +348,10 @@
       "durationSec": 368,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G8.mp4",
         "poster": "assets/video/G8.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G9",
@@ -401,10 +401,10 @@
       "durationSec": 267.5,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media/assets/video/G9.mp4",
         "poster": "assets/video/G9.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G10",
@@ -417,10 +417,10 @@
       "durationSec": 391.5,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G10.mp4",
         "poster": "assets/video/G10.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G11",
@@ -433,10 +433,10 @@
       "durationSec": 403.2,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G11.mp4",
         "poster": "assets/video/G11.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G12",
@@ -539,10 +539,10 @@
       "durationSec": 363.3,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G13.mp4",
         "poster": "assets/video/G13.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G14",
@@ -633,10 +633,10 @@
       "durationSec": 246.6,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G15.mp4",
         "poster": "assets/video/G15.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G16",
@@ -668,10 +668,10 @@
       "durationSec": 286.4,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G16.mp4",
         "poster": "assets/video/G16.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G17",
@@ -903,10 +903,10 @@
       "durationSec": 398.9,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media/assets/video/G21.mp4",
         "poster": "assets/video/G21.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G22",
@@ -938,10 +938,10 @@
       "durationSec": 299.1,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G22.mp4",
         "poster": "assets/video/G22.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G23",
@@ -979,10 +979,10 @@
       "durationSec": 320.1,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G23.mp4",
         "poster": "assets/video/G23.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G24",
@@ -1020,10 +1020,10 @@
       "durationSec": 237.7,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G24.mp4",
         "poster": "assets/video/G24.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G25",
@@ -1114,10 +1114,10 @@
       "durationSec": 392.5,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media/assets/video/G26.mp4",
         "poster": "assets/video/G26.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G27",
@@ -1184,10 +1184,10 @@
       "durationSec": 222.8,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media/assets/video/G28.mp4",
         "poster": "assets/video/G28.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G29",
@@ -1225,10 +1225,10 @@
       "durationSec": 335.4,
       "video": {
         "type": "mp4",
-        "src": "",
+        "src": "https://caohua13.github.io/peiyin-g-media/assets/video/G29.mp4",
         "poster": "assets/video/G29.jpg"
       },
-      "missing": true
+      "missing": false
     },
     {
       "id": "G30",
