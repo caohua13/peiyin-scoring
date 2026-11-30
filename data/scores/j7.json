@@ -145,16 +145,17 @@
     "k4": "优秀"
    },
    "adjust": {
-    "k2": 0
+    "k2": 0,
+    "k4": -1
    },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T08:33:44.259Z"
+   "savedAt": "2026-11-30T08:33:48.676Z"
   }
  },
- "updatedAt": "2026-11-30T08:33:44.259Z",
- "cachedAt": "2026-11-30T08:33:42.521Z"
+ "updatedAt": "2026-11-30T08:33:48.676Z",
+ "cachedAt": "2026-11-30T08:33:44.259Z"
 }
