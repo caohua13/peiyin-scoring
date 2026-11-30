@@ -150,7 +150,9 @@ export function modal({ title, body, actions = [], width = 440, iconName = null 
 export function confirmDialog(title, message, okText = '确定') {
   return new Promise(resolve => {
     modal({
-      title, body: `<div style="line-height:1.7">${escapeHtml(message)}</div>`, iconName: 'alert',
+      title,
+      body: `<div style="line-height:1.75;white-space:pre-line">${escapeHtml(message)}</div>`,
+      iconName: 'alert',
       actions: [
         { label: '取消', onClick: c => { c(); resolve(false); } },
         { label: okText, primary: true, onClick: c => { c(); resolve(true); } }
