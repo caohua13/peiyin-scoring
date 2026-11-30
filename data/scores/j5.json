@@ -328,8 +328,18 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T09:23:47.874Z"
+  },
+  "J11": {
+   "tiers": {},
+   "adjust": {},
+   "extraDeduct": -5,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T09:54:00.007Z"
   }
  },
- "updatedAt": "2026-11-30T09:53:27.737Z",
- "cachedAt": "2026-11-30T09:23:47.874Z"
+ "updatedAt": "2026-11-30T09:54:00.007Z",
+ "cachedAt": "2026-11-30T09:53:27.737Z"
 }
