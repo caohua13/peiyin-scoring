@@ -83,8 +83,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T06:36:36.775Z"
+  },
+  "Xx05": {
+   "tiers": {
+    "k1": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T06:39:02.137Z"
   }
  },
- "updatedAt": "2026-11-30T06:36:36.775Z",
- "cachedAt": "2026-11-30T06:36:32.148Z"
+ "updatedAt": "2026-11-30T06:39:02.137Z",
+ "cachedAt": "2026-11-30T06:36:54.261Z"
 }
