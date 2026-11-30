@@ -70,15 +70,17 @@
     "k1": "优秀",
     "k2": "良好"
    },
-   "adjust": {},
+   "adjust": {
+    "k2": 1
+   },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T06:30:02.274Z"
+   "savedAt": "2026-11-30T06:30:21.475Z"
   }
  },
- "updatedAt": "2026-11-30T06:30:02.274Z",
- "cachedAt": "2026-11-30T06:29:59.729Z"
+ "updatedAt": "2026-11-30T06:30:21.475Z",
+ "cachedAt": "2026-11-30T06:30:02.274Z"
 }
