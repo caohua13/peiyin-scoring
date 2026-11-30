@@ -284,20 +284,23 @@ class Store {
       const list = await this.ghGet(this.gh.dataPath);
       const files = Array.isArray(list) ? list : [];
       const shas = new Map(files.map(f => [f.name, f.sha]));
+      const tasks = [];
       for (const j of judges) {
         const fname = j.id + '.json';
         const sha = shas.get(fname);
         if (!sha) { out[j.id] = { judgeId: j.id, items: {}, updatedAt: null }; continue; }
         const cache = this._allCache[j.id];
         if (cache && cache.sha === sha) { out[j.id] = cache.data; continue; }
-        const r = await this.ghGet(`${this.gh.dataPath}/${fname}`);
-        if (r) {
-          this._allCache[j.id] = { sha, data: r.data };
-          out[j.id] = r.data;
-        } else {
-          out[j.id] = { judgeId: j.id, items: {}, updatedAt: null };
-        }
+        tasks.push(
+          this.ghGet(`${this.gh.dataPath}/${fname}`)
+            .then(r => {
+              if (r) { this._allCache[j.id] = { sha, data: r.data }; out[j.id] = r.data; }
+              else out[j.id] = { judgeId: j.id, items: {}, updatedAt: null };
+            })
+            .catch(() => { out[j.id] = { judgeId: j.id, items: {}, updatedAt: null }; })
+        );
       }
+      await Promise.all(tasks);
       this._setState('saved', '数据已更新 · ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
       return out;
     } catch (e) {
