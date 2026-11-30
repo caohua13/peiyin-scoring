@@ -114,15 +114,17 @@
    "tiers": {
     "k1": "良好"
    },
-   "adjust": {},
+   "adjust": {
+    "k1": 1
+   },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T06:05:37.043Z"
+   "savedAt": "2026-11-30T06:05:41.988Z"
   }
  },
- "updatedAt": "2026-11-30T06:05:37.043Z",
- "cachedAt": "2026-11-30T06:03:46.476Z"
+ "updatedAt": "2026-11-30T06:05:41.988Z",
+ "cachedAt": "2026-11-30T06:05:37.043Z"
 }
