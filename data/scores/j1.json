@@ -334,8 +334,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T06:50:30.368Z"
+  },
+  "J11": {
+   "tiers": {
+    "k6": "合格"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T06:50:58.963Z"
   }
  },
- "updatedAt": "2026-11-30T06:50:30.368Z",
- "cachedAt": "2026-11-30T06:50:29.360Z"
+ "updatedAt": "2026-11-30T06:50:58.963Z",
+ "cachedAt": "2026-11-30T06:50:30.368Z"
 }
