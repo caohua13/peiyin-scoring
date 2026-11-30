@@ -3,6 +3,7 @@
    ============================================================ */
 import { TRACKS, TRACK_MAP, computeItemScore, computeDim, TIER_RATE } from '../rules.js';
 import { h, icon, clear, toast, debounce, modal, fmtDuration, fmtTime, fmtDurationCN } from '../ui.js';
+import { openRulebook } from './rulebook.js';
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
@@ -356,7 +357,13 @@ export function renderJudge(root, ctx) {
     const card = h('div', { class: 'score-card' });
     const head = h('div', { class: 'score-card-head' },
       h('div', { class: 'score-card-title' }, icon('sliders', 16), '评分表', h('span', { class: 'score-card-sub' }, track.name + ' · 满分 100')),
-      h('div', { class: 'chip chip-blue' }, '先定档 · 后增减')
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+        h('button', {
+          class: 'btn btn-sm', title: '打开完整评分参考细则',
+          onclick: () => openRulebook('track-' + track.id)
+        }, icon('bookmark', 12), '细则'),
+        h('div', { class: 'chip chip-blue' }, '先定档 · 后增减')
+      )
     );
     const list = h('div', { class: 'dim-list' });
 
