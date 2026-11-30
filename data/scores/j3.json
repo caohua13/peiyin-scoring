@@ -19,8 +19,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T05:53:58.798Z"
+  },
+  "Xx02": {
+   "tiers": {
+    "k6": "合格"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T05:54:32.550Z"
   }
  },
- "updatedAt": "2026-11-30T05:53:58.798Z",
- "cachedAt": "2026-11-30T05:53:57.469Z"
+ "updatedAt": "2026-11-30T05:54:32.550Z",
+ "cachedAt": "2026-11-30T05:53:58.798Z"
 }
