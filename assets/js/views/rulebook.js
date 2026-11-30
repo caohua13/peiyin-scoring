@@ -123,6 +123,7 @@ function tabDeduction() {
     ),
     section('统分汇总表口径',
       callout(RULE_TALLY.formula, 'strong'),
+      RULE_TALLY.reviewFormula ? callout(RULE_TALLY.reviewFormula, '') : null,
       table(['列名', '含义'], RULE_TALLY.columns)
     )
   ];
