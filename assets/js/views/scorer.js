@@ -527,7 +527,7 @@ export function renderScorer(root, ctx) {
         ...dimCells,
         h('td', { class: 'num' }, s.extraDeduct ? String(s.extraDeduct) : '0'),
         h('td', { class: 'num' }, cell.total != null ? cell.total.toFixed(1) : (s.subtotal ? s.subtotal.toFixed(1) + '*' : '—')),
-        h('td', { class: 'num', style: { color: r.autoDeduct && r.autoDeduct.total < 0 ? 'var(--primary)' : 'inherit' } }, r.autoDeduct && r.autoDeduct.total < 0 ? String(r.autoDeduct.total) : '0'),
+        h('td', { class: 'num', style: { color: row.autoDeduct && row.autoDeduct.total < 0 ? 'var(--primary)' : 'inherit' } }, row.autoDeduct && row.autoDeduct.total < 0 ? String(row.autoDeduct.total) : '0'),
         h('td', { class: 'cmt-note' + (s.note ? '' : ' empty') }, s.note || '—')
       ));
     });
