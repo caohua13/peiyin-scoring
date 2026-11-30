@@ -3,10 +3,10 @@
    ============================================================ */
 import { getAccounts, login, current, logout } from './auth.js';
 import { store } from './store.js';
-import { TRACKS, SCORING_NOTES, EXTRA_DEDUCTIONS, REVIEW_BONUSES } from './rules.js';
-import { h, icon, toast, modal, clear, escapeHtml } from './ui.js';
+import { h, icon, toast, modal, clear, escapeHtml, confirmDialog } from './ui.js';
 import { renderJudge } from './views/judge.js';
 import { renderScorer } from './views/scorer.js';
+import { openRulebook } from './views/rulebook.js';
 
 const APP = document.getElementById('app');
 
@@ -143,6 +143,13 @@ function renderLogin() {
     ),
     h('div', { class: 'login-tip' },
       '评委请选择自己的账号登录，初始密码由统分员统一发放。评分过程自动保存，可随时中断、下次继续。'
+    ),
+    h('div', { style: { marginTop: '10px', textAlign: 'center' } },
+      h('button', {
+        class: 'btn btn-ghost btn-sm',
+        style: { color: 'var(--blue)', fontSize: '12px' },
+        onclick: () => openRulebook()
+      }, icon('bookmark', 13), '查看评分参考细则（无需登录）')
     )
   );
 
@@ -182,6 +189,12 @@ function renderShell() {
     icon('chevronDown', 13)
   );
   userBtn.addEventListener('click', async () => {
+    const ok = await confirmDialog(
+      '退出登录',
+      '确定要退出当前账号吗？\n\n退出前会自动保存当前评分，重新登录后可继续打分。',
+      '退出登录'
+    );
+    if (!ok) return;
     if (isJudge) await store.flush(session.accountId);
     logout();
     session = null;
@@ -189,7 +202,7 @@ function renderShell() {
     renderLogin();
   });
 
-  const helpBtn = h('button', { class: 'icon-btn', title: '评分规则说明', onclick: () => showRules() }, icon('info', 18));
+  const helpBtn = h('button', { class: 'icon-btn', title: '评分参考细则（随时查阅）', onclick: () => openRulebook() }, icon('bookmark', 18));
   const homeBtn = h('button', { class: 'icon-btn', title: '回到首页', onclick: () => { location.hash = isJudge ? '#/judge' : '#/scorer'; } }, icon('list', 18));
 
   const topbar = h('header', { class: 'topbar' },
@@ -215,41 +228,9 @@ function renderShell() {
   else renderScorer(content, { session, store });
 }
 
-/* ---------------- 规则说明弹窗 ---------------- */
-export function showRules() {
-  const tierRows = [
-    ['优秀', '该项表现出色，无明显短板', '该项满分 × 90%（已取整到评分表所给整数）'],
-    ['良好', '基本到位，偶有不足但不影响整体', '该项满分 × 75%'],
-    ['合格', '有明显欠缺，勉强过关', '该项满分 × 55%']
-  ];
-  const body = h('div', {},
-    h('div', { style: { fontSize: '12.5px', color: 'var(--text-2)', lineHeight: '1.8', marginBottom: '10px' } },
-      '每件作品按申报赛道评分，6 个维度相加满分 100 分。'),
-    h('div', { style: { fontWeight: '600', fontSize: '12.5px', margin: '4px 0 6px' } }, '档位与基础分'),
-    h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', marginBottom: '12px' } },
-      h('thead', {}, h('tr', {}, ['档位', '判断标准', '基础分系数'].map(t => h('th', { style: { textAlign: 'left', padding: '5px 7px', background: '#fafbfc', borderBottom: '1px solid #e5e6eb', fontWeight: '600', color: '#4e5969' } }, t)))),
-      h('tbody', {}, tierRows.map(r => h('tr', {}, r.map((c, i) => h('td', { style: { padding: '5px 7px', borderBottom: '1px solid #f2f3f5', color: i === 0 ? '#1d2129' : '#4e5969', fontWeight: i === 0 ? '600' : '400' } }, c))))))
-    ,
-    h('div', { style: { fontWeight: '600', fontSize: '12.5px', margin: '4px 0 6px' } }, '打分口径'),
-    h('ol', { style: { paddingLeft: '18px', fontSize: '11.5px', color: '#4e5969', lineHeight: '1.9', listStyle: 'decimal' } },
-      SCORING_NOTES.map(t => h('li', {}, t))
-    ),
-    h('div', { style: { fontWeight: '600', fontSize: '12.5px', margin: '12px 0 6px' } }, '额外扣分项'),
-    h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', marginBottom: '10px' } },
-      h('tbody', {}, EXTRA_DEDUCTIONS.map(d => h('tr', {},
-        h('td', { style: { padding: '4px 7px', borderBottom: '1px solid #f2f3f5', color: '#4e5969' } }, d.label),
-        h('td', { style: { padding: '4px 7px', borderBottom: '1px solid #f2f3f5', textAlign: 'right', fontWeight: '600', color: d.dq ? '#f53f3f' : '#1d2129', whiteSpace: 'nowrap' } }, d.dq ? '取消资格' : (d.value > 0 ? '+' + d.value : d.value))
-      )))),
-    h('div', { style: { fontWeight: '600', fontSize: '12.5px', margin: '4px 0 6px' } }, '同分复核项（不计入总分）'),
-    h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '11.5px' } },
-      h('tbody', {}, REVIEW_BONUSES.map(d => h('tr', {},
-        h('td', { style: { padding: '4px 7px', borderBottom: '1px solid #f2f3f5', color: '#4e5969' } }, d.label),
-        h('td', { style: { padding: '4px 7px', borderBottom: '1px solid #f2f3f5', textAlign: 'right', fontWeight: '600', color: '#00b42a', whiteSpace: 'nowrap' } }, d.value)
-      )))),
-    h('div', { style: { marginTop: '12px', fontSize: '11px', color: '#86909c', lineHeight: '1.7' } },
-      '提示：档位基础分已按评分表取整（如 25 分项优秀档 22 分）。增减分在档位基础分上累加，单维度结果不可超过满分、不可低于 0 分。')
-  );
-  modal({ title: '评分规则说明', body, width: 560, iconName: 'info' });
+/* ---------------- 评分参考细则 ---------------- */
+export function showRules(initialTab) {
+  return openRulebook(initialTab);
 }
 
 boot();
