@@ -1,0 +1,19 @@
+{
+ "judgeId": "j3",
+ "items": {
+  "Xx01": {
+   "tiers": {
+    "k2": "良好"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T05:49:26.662Z"
+  }
+ },
+ "updatedAt": "2026-11-30T05:49:26.662Z",
+ "cachedAt": "2026-11-30T05:44:42.045Z"
+}
