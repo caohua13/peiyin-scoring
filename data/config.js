@@ -1,6 +1,6 @@
 /* ============================================================
-   config.js —— 运行时配置（由 tools/gen-config.js 生成，请勿手改）
-   密码只保存 SHA-256 哈希
+   config.js —— 运行时配置（由 finalize.js 生成，请勿手改）
+   密码只保存 SHA-256 哈希；GitHub token 以异或+hex 形式存储
    ============================================================ */
 window.APP_CONFIG = {
   siteTitle: '声映红途，财启新程 · 配音大赛评分系统',
@@ -69,10 +69,10 @@ window.APP_CONFIG = {
     }
 ],
   github: {
-    owner: "",
+    owner: "caohua13",
     repo: "peiyin-scoring",
     branch: 'main',
-    token: "",
+    tokenCipher: "14001531134d201d2e0f360240476530093113580b0134151813143d4157737a0127592b232c4103",
     dataPath: 'data/scores'
   }
 };

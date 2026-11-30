@@ -1,5 +1,4 @@
-﻿node_modules/
-*.mp4
+node_modules/
 *.part
 _work/
 .DS_Store
