@@ -250,8 +250,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T08:43:10.682Z"
+  },
+  "J9": {
+   "tiers": {
+    "k1": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T08:44:19.032Z"
   }
  },
- "updatedAt": "2026-11-30T08:43:10.682Z",
- "cachedAt": "2026-11-30T08:43:06.479Z"
+ "updatedAt": "2026-11-30T08:44:19.032Z",
+ "cachedAt": "2026-11-30T08:43:10.682Z"
 }
