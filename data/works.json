@@ -57,7 +57,7 @@
     },
     "durationSource": "ffprobe -show_entries format=duration -of json（源视频，非转码文件）",
     "durationNote": "durationSec 取自 作品原始 下的源 mp4，保留 1 位小数。",
-    "deployedAt": "2026-11-30T11:06:04.607Z",
+    "deployedAt": "2026-11-30T11:24:55.966Z",
     "releaseUrl": "https://github.com/caohua13/peiyin-scoring/releases/tag/v1.0",
     "hosting": "github-pages",
     "gReady": 31
@@ -184,7 +184,7 @@
       "durationSec": 406,
       "video": {
         "type": "mp4",
-        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G4.mp4",
+        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G4.mp4",
         "poster": "assets/video/G4.jpg"
       },
       "missing": false
@@ -219,7 +219,7 @@
       "durationSec": 345.8,
       "video": {
         "type": "mp4",
-        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G5.mp4",
+        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G5.mp4",
         "poster": "assets/video/G5.jpg"
       },
       "missing": false
@@ -433,7 +433,7 @@
       "durationSec": 403.2,
       "video": {
         "type": "mp4",
-        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G11.mp4",
+        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G11.mp4",
         "poster": "assets/video/G11.jpg"
       },
       "missing": false
@@ -979,7 +979,7 @@
       "durationSec": 320.1,
       "video": {
         "type": "mp4",
-        "src": "https://caohua13.github.io/peiyin-g-media-3/assets/video/G23.mp4",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G23.mp4",
         "poster": "assets/video/G23.jpg"
       },
       "missing": false
@@ -1020,7 +1020,7 @@
       "durationSec": 237.7,
       "video": {
         "type": "mp4",
-        "src": "https://caohua13.github.io/peiyin-g-media-4/assets/video/G24.mp4",
+        "src": "https://caohua13.github.io/peiyin-g-media-2/assets/video/G24.mp4",
         "poster": "assets/video/G24.jpg"
       },
       "missing": false
