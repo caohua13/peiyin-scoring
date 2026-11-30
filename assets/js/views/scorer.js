@@ -14,6 +14,7 @@ export function renderScorer(root, ctx) {
   const state = {
     tab: 'progress',
     rankTrack: 'ALL',
+    cmtTrack: 'ALL',
     scores: {},
     results: null,
     progress: null,
@@ -57,6 +58,7 @@ export function renderScorer(root, ctx) {
     const tabs = [
       ['progress', '进度总览', 'list'],
       ['tally', '统分表', 'chart'],
+      ['comments', '评语汇总', 'file'],
       ['rank', '排名结果', 'trophy']
     ];
     const seg = h('div', { class: 'seg' }, ...tabs.map(([k, label, ic]) =>
@@ -95,6 +97,7 @@ export function renderScorer(root, ctx) {
     }
     if (state.tab === 'progress') renderProgress();
     else if (state.tab === 'tally') renderTally();
+    else if (state.tab === 'comments') renderComments();
     else renderRank();
   }
 
@@ -283,7 +286,11 @@ export function renderScorer(root, ctx) {
     );
     const tbody = h('tbody', {});
     rows.forEach(r => {
-      const tr = h('tr', { class: r.dq ? 'dq' : '' },
+      const tr = h('tr', {
+        class: r.dq ? 'dq clickable-row' : 'clickable-row',
+        title: '点击查看评分明细与全部评语',
+        onclick: () => showWorkDetail(r)
+      },
         h('td', { class: 'left t-team', title: r.team }, r.team),
         h('td', { class: 't-work', title: r.work }, r.work),
         h('td', { class: 't-code' }, r.code + (r.track !== state.trackFilter && state.trackFilter === 'ALL' ? '' : ''))
@@ -324,6 +331,143 @@ export function renderScorer(root, ctx) {
       );
       body.appendChild(dqPanel);
     }
+  }
+
+  /* ---------------- 评语汇总 ---------------- */
+  function renderComments() {
+    if (!state.results) { body.appendChild(emptyBox('file', '正在加载…', '')); return; }
+
+    const trackTabs = h('div', { class: 'rank-tabs' },
+      h('button', { class: 'btn btn-sm ' + (state.cmtTrack === 'ALL' ? 'btn-primary' : ''), onclick: () => { state.cmtTrack = 'ALL'; render(); } }, '全部赛道'),
+      ...TRACKS.map(t => h('button', {
+        class: 'btn btn-sm ' + (state.cmtTrack === t.id ? 'btn-primary' : ''),
+        onclick: () => { state.cmtTrack = t.id; render(); }
+      }, t.name))
+    );
+    body.appendChild(trackTabs);
+
+    const works = store.works
+      .filter(w => state.cmtTrack === 'ALL' || w.track === state.cmtTrack)
+      .slice().sort((a, b) => (a.track === b.track ? codeNum(a.code) - codeNum(b.code) : trackOrder(a.track) - trackOrder(b.track)));
+
+    let totalNotes = 0;
+    const panels = [];
+    for (const w of works) {
+      const row = state.results.rows.find(r => r.workId === w.id);
+      if (!row) continue;
+      const rows = judges.map(j => {
+        const cell = row.cells.find(c => c.judgeId === j.id);
+        return { j, cell };
+      }).filter(x => x.cell && x.cell.state !== 'none');
+      const withNote = rows.filter(x => x.cell.score && x.cell.score.note && String(x.cell.score.note).trim());
+      totalNotes += withNote.length;
+
+      const head = h('div', { class: 'panel-head' },
+        h('div', { class: 'panel-title' },
+          h('span', { class: 'chip chip-red', style: { height: '18px' } }, w.code),
+          w.team,
+          h('span', { class: 'panel-sub' }, w.work)
+        ),
+        h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+          withNote.length
+            ? h('span', { class: 'chip chip-green' }, `${withNote.length} 条评语`)
+            : h('span', { class: 'chip' }, '暂无评语'),
+          h('span', { class: 'chip chip-blue' }, `已评 ${rows.filter(x => x.cell.state === 'done').length}/${judges.length}`)
+        )
+      );
+
+      const tableEl = h('table', { class: 'cmt-table' });
+      tableEl.appendChild(h('thead', {}, h('tr', {},
+        h('th', { style: { width: '72px' } }, '评委'),
+        h('th', { style: { width: '64px' } }, '总分'),
+        h('th', { style: { width: '64px' } }, '复核分'),
+        h('th', { style: { width: '60px' } }, '状态'),
+        h('th', {}, '评语 / 加减分理由')
+      )));
+      const tbody = h('tbody', {});
+      rows.forEach(({ j, cell }) => {
+        const note = cell.score && cell.score.note ? String(cell.score.note) : '';
+        const stateTxt = cell.state === 'abstain' ? '回避' : cell.state === 'partial' ? '未完成' : '已评';
+        const stateCls = cell.state === 'abstain' ? 'chip-orange' : cell.state === 'partial' ? 'chip' : 'chip-green';
+        tbody.appendChild(h('tr', {},
+          h('td', {}, j.name),
+          h('td', { class: 'num' }, cell.total != null ? cell.total.toFixed(1) : '—'),
+          h('td', { class: 'num' }, cell.score ? cell.score.review : '—'),
+          h('td', {}, h('span', { class: 'chip ' + stateCls }, stateTxt)),
+          h('td', { class: 'cmt-note' + (note ? '' : ' empty') }, note || (stateTxt === '未完成' ? '（尚未填完评分）' : '—'))
+        ));
+      });
+      tableEl.appendChild(tbody);
+      panels.push(h('div', { class: 'panel' }, head, h('div', { class: 'table-wrap' }, tableEl)));
+    }
+
+    body.appendChild(h('div', { class: 'legend', style: { border: '1px solid var(--line)', borderRadius: '9px', background: '#fff', marginBottom: '12px' } },
+      h('span', {}, `当前筛选范围内共 ${works.length} 件作品、${totalNotes} 条评语`),
+      h('span', {}, '• 评委在评分页「备注」中填写的内容会实时同步到这里'),
+      h('span', {}, '• 也可在「统分表」中点击任意一行查看该作品的评分明细与全部评语')
+    ));
+
+    if (!panels.length) { body.appendChild(emptyBox('file', '暂无作品', '')); return; }
+    if (!totalNotes) {
+      body.appendChild(h('div', { class: 'panel', style: { padding: '16px' } },
+        h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', color: 'var(--text-3)', fontSize: '12.5px' } },
+          icon('info', 16), '目前还没有评委填写评语。评委在评分表底部的「备注」框里写的内容会自动出现在这里。')
+      ));
+    }
+    panels.forEach(p => body.appendChild(p));
+  }
+
+  /* ---------------- 单件作品评分明细 ---------------- */
+  function showWorkDetail(row) {
+    const track = TRACK_MAP[row.track];
+    const wrap = h('div', {});
+    wrap.appendChild(h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px', fontSize: '12.5px' } },
+      h('span', { class: 'chip chip-red' }, row.code),
+      h('span', { style: { fontWeight: '600' } }, row.team),
+      h('span', { class: 'muted' }, row.work),
+      h('span', { class: 'chip chip-blue' }, row.trackName),
+      row.final != null ? h('span', { class: 'chip chip-green' }, `最终 ${row.final.toFixed(2)}`) : h('span', { class: 'chip' }, '尚未收齐'),
+      row.reviewAvg != null ? h('span', { class: 'chip' }, `复核分均分 ${row.reviewAvg.toFixed(2)}`) : null
+    ));
+
+    const tableEl = h('table', { class: 'cmt-table detail-table' });
+    const dims = track.dims;
+    tableEl.appendChild(h('thead', {}, h('tr', {},
+      h('th', {}, '评委'),
+      ...dims.map((d, i) => h('th', { title: d.name }, `${i + 1}`)),
+      h('th', {}, '额外扣分'),
+      h('th', {}, '合计'),
+      h('th', {}, '复核分'),
+      h('th', { style: { minWidth: '180px' } }, '评语 / 备注')
+    )));
+    const tbody = h('tbody', {});
+    judges.forEach(j => {
+      const cell = row.cells.find(c => c.judgeId === j.id);
+      if (!cell || cell.state === 'none') {
+        tbody.appendChild(h('tr', {}, h('td', {}, j.name), h('td', { colspan: dims.length + 4, class: 'muted' }, '未评')));
+        return;
+      }
+      const s = cell.score;
+      const dimCells = s.dims.map(d => {
+        const adj = d.adjust ? (d.adjust > 0 ? '+' + d.adjust : String(d.adjust)) : '';
+        return h('td', { class: 'num' + (d.hasTier ? '' : ' muted') },
+          d.hasTier ? `${d.final}${adj ? ' (' + adj + ')' : ''}` : '—');
+      });
+      tbody.appendChild(h('tr', { class: cell.state === 'abstain' ? 'row-abstain' : '' },
+        h('td', {}, j.name + (cell.state === 'abstain' ? '（回避）' : '')),
+        ...dimCells,
+        h('td', { class: 'num' }, s.extraDeduct ? String(s.extraDeduct) : '0'),
+        h('td', { class: 'num' }, cell.total != null ? cell.total.toFixed(1) : (s.subtotal ? s.subtotal.toFixed(1) + '*' : '—')),
+        h('td', { class: 'num' }, s.review),
+        h('td', { class: 'cmt-note' + (s.note ? '' : ' empty') }, s.note || '—')
+      ));
+    });
+    tableEl.appendChild(tbody);
+    wrap.appendChild(h('div', { class: 'table-wrap' }, tableEl));
+    wrap.appendChild(h('div', { style: { fontSize: '10.5px', color: 'var(--text-3)', marginTop: '8px', lineHeight: '1.7' } },
+      '维度列按评分表顺序编号，括号内为评委填写的增减分；带 * 的合计表示该评委尚未填完整。'));
+
+    modal({ title: '评分明细 · ' + row.team, body: wrap, width: 860, iconName: 'file' });
   }
 
   /* ---------------- 排名 ---------------- */

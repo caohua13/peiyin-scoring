@@ -605,6 +605,22 @@ textarea.input{height:auto;padding:8px 10px;line-height:1.6;resize:vertical;min-
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
+/* 评语汇总 / 评分明细 */
+.cmt-table{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-xxs);min-width:560px}
+.cmt-table th,.cmt-table td{padding:6px 9px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top;line-height:1.6}
+.cmt-table thead th{background:#fafbfc;font-weight:600;color:var(--text-2);white-space:nowrap;border-bottom:1px solid var(--line)}
+.cmt-table tbody tr:last-child td{border-bottom:none}
+.cmt-table tbody tr:hover{background:#fcfcfd}
+.cmt-note{white-space:pre-wrap;word-break:break-word;color:var(--text-2);min-width:150px}
+.cmt-note.empty{color:var(--text-4)}
+.detail-table{min-width:720px;font-size:10.5px}
+.detail-table th,.detail-table td{padding:5px 7px;text-align:center}
+.detail-table td.cmt-note{text-align:left}
+.detail-table .row-abstain{background:#fffaf3;color:var(--text-3)}
+.clickable-row{cursor:pointer}
+.clickable-row:hover{background:#f5f8ff !important}
+.tally tbody tr.clickable-row:hover td{background:#f5f8ff}
+
 /* ============================================================
    评分参考细则（全屏手册）
    ============================================================ */

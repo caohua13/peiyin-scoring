@@ -11,6 +11,9 @@ export function renderJudge(root, ctx) {
   const { session, store } = ctx;
   const judgeId = session.accountId;
 
+  let activeNoteEl = null;
+  let activeNoteWorkId = null;
+
   const state = {
     track: null,
     workId: null,
@@ -531,8 +534,17 @@ export function renderJudge(root, ctx) {
 
     const noteArea = h('textarea', { placeholder: '可填写评分理由 / 加减分依据（选填，评分表要求每份评分表填写加减分理由）', rows: 2 });
     noteArea.value = draft.note || '';
-    const noteDebounced = debounce(() => { draft.note = noteArea.value; onDraftChange(work, false); }, 500);
-    noteArea.addEventListener('input', noteDebounced);
+    // 输入即写入草稿（不防抖），保存动作本身仍然防抖，避免“打完字立刻保存/切换”丢评语
+    noteArea.addEventListener('input', () => {
+      draft.note = noteArea.value;
+      onDraftChange(work, false);
+    });
+    noteArea.addEventListener('blur', () => {
+      draft.note = noteArea.value;
+      onDraftChange(work, true);
+    });
+    activeNoteEl = noteArea;
+    activeNoteWorkId = work.id;
 
     box.appendChild(h('div', { class: 'extra-title' }, icon('alert', 13), '额外扣分', h('span', { class: 'hint' }, '符合“六、额外扣分项”情形时填写，计入总分')));
     box.appendChild(chipWrap);
@@ -589,6 +601,7 @@ export function renderJudge(root, ctx) {
     const work2 = store.works.find(w => w.id === workId);
     if (!work2) return;
     const draft = draftFor(work2);
+    if (activeNoteEl && activeNoteWorkId === work2.id) draft.note = activeNoteEl.value;
     const saved = store.saveJudgeItem(judgeId, work2.id, draft);
     state.dirty = false;
     state.lastSaved = new Date();
