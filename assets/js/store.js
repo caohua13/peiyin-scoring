@@ -61,7 +61,11 @@ class Store {
       repo: gh.repo || '',
       branch: gh.branch || 'main',
       token: gh.token || decipherToken(gh.tokenCipher),
-      dataPath: gh.dataPath || 'data/scores'
+      dataPath: gh.dataPath || 'data/scores',
+      // 评分数据可放在独立仓库（避免每次保存触发站点重新构建）
+      dataOwner: gh.dataOwner || gh.owner || '',
+      dataRepo: gh.dataRepo || gh.repo || '',
+      dataBranch: gh.dataBranch || gh.branch || 'main'
     };
     this.cloud = !!(this.gh.owner && this.gh.repo && this.gh.token);
     this.works = [];
@@ -132,10 +136,21 @@ class Store {
       'Content-Type': 'application/json'
     };
   }
-  repoPath(path) { return `/repos/${this.gh.owner}/${this.gh.repo}/contents/${path}`; }
+  /** 评分数据路径 → 使用独立数据仓库；其他文件 → 站点仓库 */
+  _target(path) {
+    const isData = path === this.gh.dataPath || path.startsWith(this.gh.dataPath + '/');
+    return isData
+      ? { owner: this.gh.dataOwner, repo: this.gh.dataRepo, branch: this.gh.dataBranch }
+      : { owner: this.gh.owner, repo: this.gh.repo, branch: this.gh.branch };
+  }
+  repoPath(path, target) {
+    const t = target || this._target(path);
+    return `/repos/${t.owner}/${t.repo}/contents/${path}`;
+  }
 
   async ghGet(path, ref) {
-    const url = API + this.repoPath(path) + '?ref=' + encodeURIComponent(ref || this.gh.branch) + '&t=' + Date.now();
+    const t = this._target(path);
+    const url = API + this.repoPath(path, t) + '?ref=' + encodeURIComponent(ref || t.branch) + '&t=' + Date.now();
     const res = await fetch(url, { headers: this.ghHeaders(), cache: 'no-store' });
     if (res.status === 404) return null;
     if (res.status === 401) throw Object.assign(new Error('GitHub 授权失效（token 无效或已过期）'), { code: 401 });
@@ -150,9 +165,10 @@ class Store {
   }
 
   async ghPut(path, obj, message, sha) {
-    const body = { message, content: b64encode(JSON.stringify(obj, null, 1)), branch: this.gh.branch };
+    const t = this._target(path);
+    const body = { message, content: b64encode(JSON.stringify(obj, null, 1)), branch: t.branch };
     if (sha) body.sha = sha;
-    const res = await fetch(API + this.repoPath(path), {
+    const res = await fetch(API + this.repoPath(path, t), {
       method: 'PUT', headers: this.ghHeaders(), body: JSON.stringify(body)
     });
     if (res.status === 409 || res.status === 422) {

@@ -1,4 +1,8 @@
-/* config.js —— 由 api-redeploy.js 生成，请勿手改 */
+/* ============================================================
+   config.js —— 运行时配置（由 gen-config2.js 生成，请勿手改）
+   密码只保存 SHA-256 哈希；GitHub token 以异或+hex 存储
+   评分数据存放于独立仓库 dataRepo（避免触发站点重建）
+   ============================================================ */
 window.APP_CONFIG = {
   siteTitle: '声映红途，财启新程 · 配音大赛评分系统',
   competition: '红色与金融主题配音大赛',
@@ -69,6 +73,9 @@ window.APP_CONFIG = {
     owner: "caohua13",
     repo: "peiyin-scoring",
     branch: 'main',
+    dataOwner: "caohua13",
+    dataRepo: 'peiyin-scores',
+    dataBranch: 'main',
     tokenCipher: "140015311212512f52115945102c6810360e142122230c2a09313d156362427b74395c35372a415a",
     dataPath: 'data/scores'
   }
