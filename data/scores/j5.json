@@ -210,16 +210,17 @@
     "k6": "优秀"
    },
    "adjust": {
-    "k1": 2
+    "k1": 2,
+    "k2": -1
    },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T08:49:50.997Z"
+   "savedAt": "2026-11-30T08:52:59.243Z"
   }
  },
- "updatedAt": "2026-11-30T08:50:47.691Z",
- "cachedAt": "2026-11-30T08:50:46.196Z"
+ "updatedAt": "2026-11-30T08:52:59.243Z",
+ "cachedAt": "2026-11-30T08:50:47.691Z"
 }
