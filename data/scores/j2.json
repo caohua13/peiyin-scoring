@@ -336,15 +336,17 @@
     "k3": "合格",
     "k4": "合格"
    },
-   "adjust": {},
+   "adjust": {
+    "k4": -1
+   },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T07:51:02.103Z"
+   "savedAt": "2026-11-30T07:51:03.038Z"
   }
  },
- "updatedAt": "2026-11-30T07:51:02.103Z",
- "cachedAt": "2026-11-30T07:50:54.887Z"
+ "updatedAt": "2026-11-30T07:51:03.038Z",
+ "cachedAt": "2026-11-30T07:51:02.103Z"
 }
