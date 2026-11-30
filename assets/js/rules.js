@@ -459,7 +459,10 @@ export function computeResults(works, scoresByJudge, judges) {
     // 复核分不加权去极值，直接取 9 位评委（回避者剔除）复核分的算术平均
     const reviewRaw = plainAvg(cells.filter(c => c.state === 'done' && typeof c.review === 'number').map(c => c.review));
 
-    const dq = cells.some(c => c.dq);
+    const judgeDq = cells.some(c => c.dq);
+    // 统分员最终裁定优先（final 决定权在统分员），评委标记仅作为「建议」
+    const final_ = work.dqFinal || null;
+    const dq = final_ ? !!final_.dq : judgeDq;
     const final = trim.avg == null ? null : round2(trim.avg);
     const reviewAvg = reviewRaw == null ? null : round2(reviewRaw);
 
@@ -472,6 +475,12 @@ export function computeResults(works, scoresByJudge, judges) {
       final, finalRaw: trim.avg,
       reviewAvg, reviewRaw,
       dq,
+      judgeDq,                 // 评委建议取消资格
+      dqDecided: !!final_,     // 统分员是否已作出裁定
+      dqReason: final_ ? final_.reason : '',
+      dqBy: final_ ? final_.by : '',
+      dqAt: final_ ? final_.at : '',
+      dqVoteCount: cells.filter(c => c.dq).length,
       missing: !!work.missing,
       completeAll: valid.length === judges.length,
       tieKey: [final || 0, reviewAvg || 0, reviewRaw || 0, trim.avg || 0, ...trim.used.slice().sort(sortDesc)],

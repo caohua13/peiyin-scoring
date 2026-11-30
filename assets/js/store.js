@@ -30,6 +30,7 @@ const LS = {
   cache: id => 'dubbing.cache.' + id,
   works: 'dubbing.works.v1'
 };
+const DQ_KEY = 'dubbing.dq.v1';
 
 /* ---------- token 解密（config.js 中以异或+hex 存储，避免公开仓库被扫描吊销） ---------- */
 const XOR_KEY = 'shengyinghoutu-caiqixincheng-2026';
@@ -101,6 +102,8 @@ class Store {
       this.works = json.works || [];
       this.meta = json.meta || {};
       writeLS(LS.works, json);
+      // 合并统分员的取消资格裁定（云端）
+      await this.loadDqDecisions();
     } catch (e) {
       const cached = readLS(LS.works);
       if (cached && cached.works) { this.works = cached.works; this.meta = cached.meta || {}; }
@@ -108,6 +111,55 @@ class Store {
       console.warn('[store] works.json 读取失败，使用缓存/空清单', e);
     }
     return this.works;
+  }
+
+  /* ---------- 取消资格（DQ）裁定：统分员最终决定权 ---------- */
+  readLocalDQ() {
+    return readLS(DQ_KEY, {}) || {};
+  }
+  async loadDqDecisions() {
+    let store = this.readLocalDQ();
+    if (this.cloud) {
+      try {
+        const r = await this.ghGet(`${this.gh.dataPath}/dq.json`);
+        if (r && r.data && r.data.items) {
+          // 云端优先（按 at 时间取新）
+          for (const [id, v] of Object.entries(r.data.items)) {
+            const cur = store[id];
+            if (!cur || new Date(v.at || 0) >= new Date(cur.at || 0)) store[id] = v;
+          }
+          this._dqSha = r.sha;
+        }
+      } catch (e) { console.warn('[store] DQ 裁定读取失败', e); }
+    }
+    writeLS(DQ_KEY, store);
+    this.applyDq(store);
+    return store;
+  }
+  applyDq(map) {
+    for (const w of this.works) {
+      const d = map[w.id];
+      w.dqFinal = d && d.dq ? d : null;
+    }
+  }
+  async setDqDecision(workId, dq, opts = {}) {
+    const map = this.readLocalDQ();
+    map[workId] = {
+      dq: !!dq,
+      reason: opts.reason || '',
+      by: opts.by || '统分员',
+      at: new Date().toISOString(),
+      basis: opts.basis || ''
+    };
+    writeLS(DQ_KEY, map);
+    this.applyDq(map);
+    if (this.cloud) {
+      const payload = { updatedAt: new Date().toISOString(), items: map };
+      const sha = this._dqSha;
+      const r = await this.ghPut(`${this.gh.dataPath}/dq.json`, payload, `dq: ${workId} -> ${dq ? '取消资格' : '不取消'}`, sha);
+      this._dqSha = r && r.sha;
+    }
+    return map;
   }
 
   worksByTrack(trackId) {

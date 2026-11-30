@@ -146,6 +146,24 @@ export function renderScorer(root, ctx) {
     body.appendChild(panel);
 
     /* 矩阵 */
+    const judgeDqWorks = state.results.rows.filter(r => r.judgeDq && !r.dqDecided);
+    if (judgeDqWorks.length) {
+      body.appendChild(h('div', { class: 'panel', style: { borderColor: 'var(--orange)', background: '#fffaf3' } },
+        h('div', { class: 'panel-head', style: { borderColor: '#ffe0b8' } },
+          h('div', { class: 'panel-title', style: { color: '#ad5b00' } }, icon('alert', 16), '待统分员裁定的取消资格建议'),
+          h('span', { class: 'panel-sub' }, '点击行可查看明细并作出最终裁定')
+        ),
+        h('div', { style: { padding: '10px 14px', fontSize: '12px', lineHeight: '2' } },
+          ...judgeDqWorks.map(r => h('div', { style: { cursor: 'pointer' }, onclick: () => showWorkDetail(r) },
+            h('span', { class: 'chip chip-red', style: { height: '17px' } }, r.code), ' ',
+            h('b', {}, r.team), ' · ', r.work, '　',
+            h('span', { class: 'chip chip-orange' }, `${r.dqVoteCount} 位评委建议 DQ`), '　',
+            h('span', { style: { color: 'var(--blue)' } }, '点击查看并裁定 →')
+          ))
+        )
+      ));
+    }
+
     const matrixPanel = h('div', { class: 'panel' },
       h('div', { class: 'panel-head' },
         h('div', { class: 'panel-title' }, icon('grid', 16), '评分矩阵', h('span', { class: 'panel-sub' }, '行 = 作品，列 = 评委；绿点=已完成，橙点=未填完，空心=未评')),
@@ -287,11 +305,11 @@ export function renderScorer(root, ctx) {
     const tbody = h('tbody', {});
     rows.forEach(r => {
       const tr = h('tr', {
-        class: r.dq ? 'dq clickable-row' : 'clickable-row',
-        title: '点击查看评分明细与全部评语',
+        class: (r.dq ? 'dq dq-row' : '') + ' clickable-row',
+        title: '点击查看评分明细、评语，并可作为统分员作出取消资格裁定',
         onclick: () => showWorkDetail(r)
       },
-        h('td', { class: 'left t-team', title: r.team }, r.team),
+        h('td', { class: 'left t-team', title: r.team }, r.team, r.dq ? h('span', { class: 'dq-tag' }, 'DQ') : (r.judgeDq ? h('span', { class: 'dq-tag', style: { background: 'var(--orange)' }, title: '评委建议取消资格，待统分员裁定' }, '待裁') : null)),
         h('td', { class: 't-work', title: r.work }, r.work),
         h('td', { class: 't-code' }, r.code + (r.track !== state.trackFilter && state.trackFilter === 'ALL' ? '' : ''))
       );
@@ -429,6 +447,57 @@ export function renderScorer(root, ctx) {
       row.final != null ? h('span', { class: 'chip chip-green' }, `最终 ${row.final.toFixed(2)}`) : h('span', { class: 'chip' }, '尚未收齐'),
       row.reviewAvg != null ? h('span', { class: 'chip' }, `复核分均分 ${row.reviewAvg.toFixed(2)}`) : null
     ));
+
+    // ---- 取消资格裁定区（统分员最终决定权）----
+    const dqBox = h('div', { class: 'dq-decision' + (row.dq ? ' is-dq' : '') });
+    const statusEl = h('div', { class: 'dq-status' });
+    if (row.dqDecided) {
+      statusEl.appendChild(h('span', { class: 'chip ' + (row.dq ? 'chip-red' : 'chip-green') },
+        row.dq ? '已取消参赛资格（DQ）' : '已裁定：不取消资格'));
+      statusEl.appendChild(h('span', { class: 'muted', style: { fontSize: '11px' } },
+        `${row.dqBy} · ${new Date(row.dqAt).toLocaleString('zh-CN')}`));
+    } else if (row.judgeDq) {
+      statusEl.appendChild(h('span', { class: 'chip chip-orange' },
+        `${row.dqVoteCount} 位评委建议取消资格，待统分员裁定`));
+    } else {
+      statusEl.appendChild(h('span', { class: 'chip' }, '暂无取消资格标记'));
+    }
+    if (row.dqReason) statusEl.appendChild(h('div', { class: 'dq-reason' }, '裁定理由：' + row.dqReason));
+
+    const dqToggle = h('input', { type: 'checkbox', checked: !!row.dq });
+    const reasonInput = h('input', {
+      class: 'input', placeholder: '填写裁定理由（必填，将记录在统分记录中）',
+      value: row.dqReason || ''
+    });
+    const saveBtn = h('button', { class: 'btn btn-primary', style: { height: '28px' } }, '保存裁定');
+    const reasonRow = h('div', { class: 'dq-reason-row', style: { display: row.dqDecided || row.judgeDq ? 'flex' : 'none' } },
+      reasonInput, saveBtn);
+
+    dqToggle.addEventListener('change', () => {
+      reasonRow.style.display = dqToggle.checked || row.dqDecided ? 'flex' : 'none';
+    });
+    saveBtn.addEventListener('click', async () => {
+      const dq = dqToggle.checked;
+      const reason = reasonInput.value.trim();
+      if (dq && !reason) { toast('请填写取消资格的理由', 'err'); return; }
+      saveBtn.disabled = true;
+      saveBtn.textContent = '保存中…';
+      try {
+        await store.setDqDecision(row.workId, dq, { reason, by: '统分员', basis: '《评分表》六、额外扣分项' });
+        toast(dq ? '已裁定取消参赛资格，排名已更新' : '已裁定不取消资格，排名已更新', 'ok');
+        await load(false);
+      } catch (e) {
+        toast('保存失败：' + e.message, 'err');
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存裁定';
+      }
+    });
+
+    dqBox.appendChild(h('div', { class: 'dq-head' }, icon('alert', 14), '取消资格（DQ）裁定 · 统分员最终决定', statusEl));
+    dqBox.appendChild(h('label', { class: 'switch', style: { marginTop: '6px' } },
+      dqToggle, h('span', { class: 'track' }), h('span', {}, '决定取消该作品参赛资格（不参与排名）')));
+    dqBox.appendChild(reasonRow);
+    wrap.appendChild(dqBox);
 
     const tableEl = h('table', { class: 'cmt-table detail-table' });
     const dims = track.dims;

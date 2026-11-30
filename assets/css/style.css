@@ -605,6 +605,19 @@ textarea.input{height:auto;padding:8px 10px;line-height:1.6;resize:vertical;min-
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
+/* 取消资格裁定 */
+.dq-decision{border:1px solid var(--orange);background:#fffaf3;border-radius:9px;padding:10px 12px;margin-bottom:12px}
+.dq-decision.is-dq{border-color:var(--primary);background:#fff5f4}
+.dq-head{display:flex;align-items:center;gap:8px;font-size:var(--fs-xs);font-weight:600;color:var(--text-1);flex-wrap:wrap}
+.dq-head svg{color:var(--orange);flex:none}
+.dq-decision.is-dq .dq-head svg{color:var(--primary)}
+.dq-status{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:400}
+.dq-reason{font-size:var(--fs-xxs);color:var(--text-2);width:100%;margin-top:3px;line-height:1.6}
+.dq-reason-row{display:flex;gap:7px;margin-top:7px}
+.dq-reason-row .input{height:28px;font-size:var(--fs-xs);flex:1}
+.tally tr.dq-row td{background:#fff5f4}
+.tally .dq-tag{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;background:var(--primary);color:#fff;font-size:9px;font-weight:700;margin-left:4px;vertical-align:middle}
+
 /* 评语汇总 / 评分明细 */
 .cmt-table{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-xxs);min-width:560px}
 .cmt-table th,.cmt-table td{padding:6px 9px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top;line-height:1.6}
