@@ -359,16 +359,17 @@
    },
    "adjust": {
     "k2": 0,
-    "k5": 0
+    "k5": 0,
+    "k6": -1
    },
    "extraDeduct": 0,
    "dq": false,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T07:53:48.083Z"
+   "savedAt": "2026-11-30T07:53:57.145Z"
   }
  },
- "updatedAt": "2026-11-30T07:53:48.083Z",
- "cachedAt": "2026-11-30T07:53:46.672Z"
+ "updatedAt": "2026-11-30T07:53:57.145Z",
+ "cachedAt": "2026-11-30T07:53:48.083Z"
 }
