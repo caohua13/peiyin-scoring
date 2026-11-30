@@ -257,7 +257,8 @@ export function renderScorer(root, ctx) {
     panel.appendChild(trackTabs);
     panel.appendChild(h('div', { class: 'legend' },
       h('span', {}, '最终得分 =（9 位评委总分 − 最高分 − 最低分）÷ 7'),
-      h('span', {}, '• 复核分均分仅用于同分排序'),
+      h('span', {}, '• 复核分均分 = 各评委复核分算术平均（不去极值），仅用于同分排序'),
+      h('span', {}, '• 同分先比复核分均分 → 再去极值平均分 → 剩余有效分逐位比较 → 系统随机'),
       h('span', {}, '• 标注 "回避" 的作品按剩余评委去极值计算'),
       h('span', {}, '• DQ = 取消资格，不参与排名')
     ));
