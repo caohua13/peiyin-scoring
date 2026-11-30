@@ -403,8 +403,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T07:22:36.974Z"
+  },
+  "J14": {
+   "tiers": {},
+   "adjust": {
+    "k2": -1
+   },
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T07:24:10.799Z"
   }
  },
- "updatedAt": "2026-11-30T07:23:34.592Z",
- "cachedAt": "2026-11-30T07:22:36.974Z"
+ "updatedAt": "2026-11-30T07:24:10.799Z",
+ "cachedAt": "2026-11-30T07:23:34.592Z"
 }
