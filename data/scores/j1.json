@@ -77,8 +77,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T06:06:12.493Z"
+  },
+  "Xx04": {
+   "tiers": {
+    "k5": "优秀"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T06:07:09.390Z"
   }
  },
- "updatedAt": "2026-11-30T06:06:12.493Z",
- "cachedAt": "2026-11-30T06:06:06.571Z"
+ "updatedAt": "2026-11-30T06:07:09.390Z",
+ "cachedAt": "2026-11-30T06:06:12.494Z"
 }
