@@ -159,13 +159,15 @@
    "tiers": {
     "k1": "合格"
    },
-   "adjust": {},
+   "adjust": {
+    "k1": 0
+   },
    "extraDeduct": 0,
    "dq": true,
    "review": 0,
    "note": "",
    "abstain": false,
-   "savedAt": "2026-11-30T06:16:07.104Z"
+   "savedAt": "2026-11-30T06:16:09.751Z"
   },
   "J4": {
    "tiers": {
@@ -180,6 +182,6 @@
    "savedAt": "2026-11-30T06:15:13.489Z"
   }
  },
- "updatedAt": "2026-11-30T06:16:07.104Z",
- "cachedAt": "2026-11-30T06:15:13.489Z"
+ "updatedAt": "2026-11-30T06:16:09.751Z",
+ "cachedAt": "2026-11-30T06:16:07.104Z"
 }
