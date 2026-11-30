@@ -132,8 +132,20 @@
    "note": "",
    "abstain": false,
    "savedAt": "2026-11-30T06:08:00.298Z"
+  },
+  "J2": {
+   "tiers": {
+    "k1": "良好"
+   },
+   "adjust": {},
+   "extraDeduct": 0,
+   "dq": false,
+   "review": 0,
+   "note": "",
+   "abstain": false,
+   "savedAt": "2026-11-30T06:09:02.908Z"
   }
  },
- "updatedAt": "2026-11-30T06:08:00.298Z",
- "cachedAt": "2026-11-30T06:07:51.602Z"
+ "updatedAt": "2026-11-30T06:09:02.908Z",
+ "cachedAt": "2026-11-30T06:08:00.298Z"
 }
