@@ -46,6 +46,7 @@ export function renderScorer(root, ctx) {
       state.error = e.message || '读取失败';
     }
     state.loading = false;
+    renderHead();
     render();
     if (showToast) toast('数据已刷新', 'ok');
   }
