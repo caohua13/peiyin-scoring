@@ -461,9 +461,10 @@ export function computeResults(works, scoresByJudge, judges) {
     // 系统自动扣分（客观项）
     const auto = computeAutoDeduct(work);
     const judgeDq = cells.some(c => c.dq);
-    // 统分员最终裁定优先（final 决定权在统分员），评委标记仅作为「建议」
+    // 取消资格最终决定权在统分员：评委标记仅为「建议」，在统分员裁定前不影响排名
     const final_ = work.dqFinal || null;
-    const dq = final_ ? !!final_.dq : judgeDq;
+    const dq = final_ ? !!final_.dq : false;
+    const dqPending = !final_ && judgeDq;   // 有评委建议但尚未裁定
     const finalAdj = trim.avg == null ? null : clamp(trim.avg + auto.total, 0, 100);
     const final = finalAdj == null ? null : round2(finalAdj);
     const finalRaw = finalAdj;
@@ -478,6 +479,7 @@ export function computeResults(works, scoresByJudge, judges) {
       final, finalRaw: trim.avg,
       reviewAvg, reviewRaw,
       dq,
+      dqPending,               // 评委建议取消资格，待统分员裁定
       judgeDq,                 // 评委建议取消资格
       dqDecided: !!final_,     // 统分员是否已作出裁定
       dqReason: final_ ? final_.reason : '',

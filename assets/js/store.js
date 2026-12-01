@@ -139,7 +139,8 @@ class Store {
   applyDq(map) {
     for (const w of this.works) {
       const d = map[w.id];
-      w.dqFinal = d && d.dq ? d : null;
+      // 只要统分员作出过裁定就记录（含「不取消」），避免撤销后被评委建议重新覆盖
+      w.dqFinal = d ? { dq: !!d.dq, reason: d.reason || '', by: d.by || '', at: d.at || '', basis: d.basis || '' } : null;
     }
   }
   async setDqDecision(workId, dq, opts = {}) {
@@ -155,9 +156,24 @@ class Store {
     this.applyDq(map);
     if (this.cloud) {
       const payload = { updatedAt: new Date().toISOString(), items: map };
-      const sha = this._dqSha;
-      const r = await this.ghPut(`${this.gh.dataPath}/dq.json`, payload, `dq: ${workId} -> ${dq ? '取消资格' : '不取消'}`, sha);
-      this._dqSha = r && r.sha;
+      // sha 可能因他人写入而过期：失败时重新拉取 sha 再试一次
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          if (!this._dqSha) {
+            try { const cur = await this.ghGet(`${this.gh.dataPath}/dq.json`); this._dqSha = cur && cur.sha; } catch (e) { }
+          }
+          const r = await this.ghPut(`${this.gh.dataPath}/dq.json`, payload, `dq: ${workId} -> ${dq ? '取消资格' : '不取消'}`, this._dqSha);
+          this._dqSha = r && r.sha;
+          lastErr = null;
+          break;
+        } catch (e) {
+          lastErr = e;
+          this._dqSha = null;
+          await new Promise(res => setTimeout(res, 800 * (attempt + 1)));
+        }
+      }
+      if (lastErr) console.warn('[store] DQ 云端写入失败（本地已保存）', lastErr);
     }
     return map;
   }

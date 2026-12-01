@@ -36,6 +36,8 @@ export function renderScorer(root, ctx) {
     state.loading = true;
     renderHead();
     try {
+      // 先同步统分员的取消资格裁定（云端优先），再重算排名
+      try { await store.loadDqDecisions(); } catch (e) { console.warn('[scorer] DQ 同步失败', e); }
       const scores = await store.loadAllScores();
       state.scores = scores;
       state.results = computeResults(store.works, scores, judges);
@@ -517,6 +519,7 @@ export function renderScorer(root, ctx) {
   }
 
   function showWorkDetail(row) {
+    let selfModal = null;
     const track = TRACK_MAP[row.track];
     const wrap = h('div', {});
     wrap.appendChild(h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px', fontSize: '12.5px' } },
@@ -528,7 +531,7 @@ export function renderScorer(root, ctx) {
       row.autoDeduct && row.autoDeduct.total < 0 ? h('span', { class: 'chip chip-orange' }, `系统扣分 ${row.autoDeduct.total}`) : null
     ));
 
-    // ---- 取消资格裁定区（统分员最终决定权）----
+    // ---- 取消资格状态（只读展示，裁定操作统一走统分表的「裁定」按钮）----
     const dqBox = h('div', { class: 'dq-decision' + (row.dq ? ' is-dq' : '') });
     const statusEl = h('div', { class: 'dq-status' });
     if (row.dqDecided) {
@@ -543,40 +546,12 @@ export function renderScorer(root, ctx) {
       statusEl.appendChild(h('span', { class: 'chip' }, '暂无取消资格标记'));
     }
     if (row.dqReason) statusEl.appendChild(h('div', { class: 'dq-reason' }, '裁定理由：' + row.dqReason));
-
-    const dqToggle = h('input', { type: 'checkbox', checked: !!row.dq });
-    const reasonInput = h('input', {
-      class: 'input', placeholder: '填写裁定理由（必填，将记录在统分记录中）',
-      value: row.dqReason || ''
-    });
-    const saveBtn = h('button', { class: 'btn btn-primary', style: { height: '28px' } }, '保存裁定');
-    const reasonRow = h('div', { class: 'dq-reason-row', style: { display: row.dqDecided || row.judgeDq ? 'flex' : 'none' } },
-      reasonInput, saveBtn);
-
-    dqToggle.addEventListener('change', () => {
-      reasonRow.style.display = dqToggle.checked || row.dqDecided ? 'flex' : 'none';
-    });
-    saveBtn.addEventListener('click', async () => {
-      const dq = dqToggle.checked;
-      const reason = reasonInput.value.trim();
-      if (dq && !reason) { toast('请填写取消资格的理由', 'err'); return; }
-      saveBtn.disabled = true;
-      saveBtn.textContent = '保存中…';
-      try {
-        await store.setDqDecision(row.workId, dq, { reason, by: '统分员', basis: '《评分表》六、额外扣分项' });
-        toast(dq ? '已裁定取消参赛资格，排名已更新' : '已裁定不取消资格，排名已更新', 'ok');
-        await load(false);
-      } catch (e) {
-        toast('保存失败：' + e.message, 'err');
-        saveBtn.disabled = false;
-        saveBtn.textContent = '保存裁定';
-      }
-    });
-
-    dqBox.appendChild(h('div', { class: 'dq-head' }, icon('alert', 14), '取消资格（DQ）裁定 · 统分员最终决定', statusEl));
-    dqBox.appendChild(h('label', { class: 'switch', style: { marginTop: '6px' } },
-      dqToggle, h('span', { class: 'track' }), h('span', {}, '决定取消该作品参赛资格（不参与排名）')));
-    dqBox.appendChild(reasonRow);
+    dqBox.appendChild(h('div', { class: 'dq-head' }, icon('alert', 14), '取消资格（DQ）状态', statusEl));
+    dqBox.appendChild(h('button', {
+      class: 'btn btn-sm ' + (row.dq ? '' : 'btn-primary'),
+      style: { marginTop: '8px' },
+      onclick: () => { if (selfModal) selfModal.close(); quickDq(row); }
+    }, row.dq ? '撤销取消资格' : '作出取消资格裁定'));
     wrap.appendChild(dqBox);
 
     const tableEl = h('table', { class: 'cmt-table detail-table' });
@@ -616,12 +591,13 @@ export function renderScorer(root, ctx) {
     wrap.appendChild(h('div', { style: { fontSize: '10.5px', color: 'var(--text-3)', marginTop: '8px', lineHeight: '1.7' } },
       '维度列按评分表顺序编号，括号内为评委填写的增减分；带 * 的合计表示该评委尚未填完整。'));
 
-    modal({ title: '评分明细 · ' + row.team, body: wrap, width: 860, iconName: 'file' });
+    selfModal = modal({ title: '评分明细 · ' + row.team, body: wrap, width: 860, iconName: 'file' });
   }
 
   /* ---------------- 排名 ---------------- */
   function renderRank() {
     if (!state.results) return;
+    const pendingDqList = state.results.rows.filter(r => r.dqPending);
     const tabs = h('div', { class: 'rank-tabs' },
       h('button', { class: 'btn btn-sm ' + (state.rankTrack === 'ALL' ? 'btn-primary' : ''), onclick: () => { state.rankTrack = 'ALL'; render(); } }, '全部赛道总排名'),
       ...TRACKS.map(t => h('button', {
@@ -683,12 +659,24 @@ export function renderScorer(root, ctx) {
     });
     body.appendChild(listEl);
 
-    if (state.results.dqList.length && state.rankTrack === 'ALL') {
-      body.appendChild(h('div', { class: 'panel', style: { marginTop: '14px' } },
-        h('div', { class: 'panel-head' }, h('div', { class: 'panel-title' }, icon('alert', 16), '取消资格（不参与排名）')),
-        h('div', { style: { padding: '10px 14px', fontSize: '12px', color: 'var(--text-2)', lineHeight: '1.9' } },
-          ...state.results.dqList.map(r => h('div', {}, r.team + ' · ' + r.code + ' · ' + r.work)))
-      ));
+    if ((state.results.dqList.length || pendingDqList.length) && state.rankTrack === 'ALL') {
+      const dqPanel = h('div', { class: 'panel', style: { marginTop: '14px' } });
+      if (state.results.dqList.length) {
+        dqPanel.appendChild(h('div', { class: 'panel-head' }, h('div', { class: 'panel-title' }, icon('alert', 16), '已取消参赛资格（不参与排名）')));
+        dqPanel.appendChild(h('div', { style: { padding: '10px 14px', fontSize: '12px', color: 'var(--text-2)', lineHeight: '1.9' } },
+          ...state.results.dqList.map(r => h('div', {},
+            h('b', {}, r.team), ' · ', r.code, ' · ', r.work,
+            r.dqReason ? h('span', { class: 'muted' }, '（' + r.dqReason + '）') : null))));
+      }
+      if (pendingDqList.length) {
+        dqPanel.appendChild(h('div', { class: 'panel-head', style: { background: '#fffaf3' } },
+          h('div', { class: 'panel-title', style: { color: '#ad5b00' } }, icon('alert', 16), '待统分员裁定（暂按正常作品参与排名）')));
+        dqPanel.appendChild(h('div', { style: { padding: '10px 14px', fontSize: '12px', color: 'var(--text-2)', lineHeight: '1.9' } },
+          ...pendingDqList.map(r => h('div', {},
+            h('b', {}, r.team), ' · ', r.code, ' · ', r.work,
+            h('span', { class: 'chip chip-orange', style: { marginLeft: '6px' } }, r.dqVoteCount + ' 位评委建议 DQ')))));
+      }
+      body.appendChild(dqPanel);
     }
   }
 
