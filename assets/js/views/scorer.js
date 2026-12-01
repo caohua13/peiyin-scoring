@@ -298,7 +298,8 @@ export function renderScorer(root, ctx) {
         h('th', { rowspan: 2 }, '系统扣分'),
         h('th', { rowspan: 2 }, '最终得分'),
         h('th', { rowspan: 2 }, '总排名'),
-        h('th', { rowspan: 2 }, '赛道排名')
+        h('th', { rowspan: 2 }, '赛道排名'),
+        h('th', { rowspan: 2, style: { width: '78px' } }, '裁定')
       ),
       h('tr', {}, ...judges.map(j => h('th', {}, j.name.replace('评委', '评'))))
     );
@@ -328,6 +329,14 @@ export function renderScorer(root, ctx) {
       tr.appendChild(h('td', { class: 't-final' }, r.final != null ? r.final.toFixed(2) : '—'));
       tr.appendChild(h('td', {}, r.dq ? h('span', { class: 'chip chip-red' }, 'DQ') : (r.rank ? h('span', { class: 'rank-badge' + (r.rank <= 3 ? ' r' + r.rank : '') }, String(r.rank)) : '—')));
       tr.appendChild(h('td', {}, r.trackRank ? String(r.trackRank) : '—'));
+      const dqLabel = r.dq ? '已DQ' : (r.judgeDq ? `裁定${r.dqVoteCount}` : '裁定');
+      const dqCls = r.dq ? 'btn-dq btn-dq-on' : (r.judgeDq ? 'btn-dq btn-dq-warn' : 'btn-dq');
+      tr.appendChild(h('td', { style: { textAlign: 'center' } },
+        h('button', {
+          class: 'btn btn-xs ' + dqCls,
+          title: r.dq ? '点击撤销取消资格' : (r.judgeDq ? `${r.dqVoteCount} 位评委建议取消资格，点击裁定` : '点击取消该作品参赛资格'),
+          onclick: (e) => { e.stopPropagation(); quickDq(r); }
+        }, dqLabel)));
       tbody.appendChild(tr);
     });
     table.appendChild(groups); table.appendChild(tbody);
@@ -436,6 +445,77 @@ export function renderScorer(root, ctx) {
   }
 
   /* ---------------- 单件作品评分明细 ---------------- */
+  /* 一键裁定取消资格（统分员最终决定权） */
+  function quickDq(row) {
+    const isDq = !!row.dq;
+    const hasVotes = row.judgeDq;
+    const defaultReason = isDq ? '经复核，撤销取消资格裁定' :
+      (hasVotes ? `经技术核查与评委会商，确认该作品存在取消参赛资格情形（${row.dqVoteCount} 位评委建议）` : '');
+
+    const box = h('div', {});
+    box.appendChild(h('div', {
+      style: { background: '#fafbfc', border: '1px solid var(--line-2)', borderRadius: '8px', padding: '10px 13px', marginBottom: '13px', fontSize: '12.5px', lineHeight: '1.85' }
+    },
+      h('div', {}, h('b', {}, row.code), ' · ', row.team, ' · ', row.work),
+      h('div', { class: 'muted', style: { fontSize: '11.5px', marginTop: '2px' } },
+        row.trackName, '　最终得分：', row.final != null ? row.final.toFixed(2) : '待统分'),
+      hasVotes ? h('div', { style: { color: '#ad5b00', marginTop: '3px', fontSize: '11.5px' } },
+        '⚠ 已有 ' + row.dqVoteCount + ' 位评委建议取消资格') : null,
+      isDq ? h('div', { style: { color: 'var(--primary)', marginTop: '3px', fontSize: '11.5px' } },
+        '当前状态：已取消参赛资格' + (row.dqReason ? '（' + row.dqReason + '）' : '')) : null
+    ));
+
+    box.appendChild(h('div', { style: { fontSize: '12px', fontWeight: '600', marginBottom: '6px' } },
+      isDq ? '撤销理由（可选）' : '取消资格理由（必填）'));
+    const ta = h('textarea', {
+      class: 'input',
+      style: { width: '100%', height: '74px', padding: '8px 11px', resize: 'vertical', lineHeight: '1.6', fontSize: '12.5px' },
+      placeholder: isDq ? '可选填写撤销理由' : '请填写取消资格的具体理由，将记入统分档案'
+    });
+    ta.value = defaultReason;
+    box.appendChild(ta);
+
+    const quickReasons = [
+      '经频谱检测与听审，确认配音为 AI 合成语音',
+      '音频与他人公开发布作品逐段比对一致，确认为搬运',
+      '视频为他人成品直接搬运，未做实质改造',
+      '内容存在明显史实错误或政治导向偏差'
+    ];
+    box.appendChild(h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' } },
+      ...quickReasons.map(r => h('button', {
+        class: 'btn btn-xs',
+        style: { height: '22px', fontSize: '10.5px', padding: '0 8px' },
+        onclick: () => { ta.value = r; }
+      }, r.slice(0, 15) + '…'))
+    ));
+
+    return modal({
+      title: (isDq ? '撤销取消资格' : '取消参赛资格') + ' · ' + row.team,
+      body: box,
+      width: 540,
+      iconName: 'alert',
+      actions: [
+        { label: '取消' },
+        {
+          label: isDq ? '确认撤销' : '确认取消参赛资格',
+          primary: !isDq,
+          onClick: async (close) => {
+            const reason = ta.value.trim();
+            if (!isDq && !reason) { toast('请填写取消资格的理由', 'err'); return; }
+            try {
+              await store.setDqDecision(row.workId, !isDq, { reason, by: '统分员', basis: '《评分表》六、额外扣分项' });
+              toast(isDq ? '已撤销取消资格，排名已更新' : '已取消参赛资格，排名已更新', 'ok');
+              close();
+              await load(false);
+            } catch (e) {
+              toast('保存失败：' + e.message, 'err');
+            }
+          }
+        }
+      ]
+    });
+  }
+
   function showWorkDetail(row) {
     const track = TRACK_MAP[row.track];
     const wrap = h('div', {});
