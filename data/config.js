@@ -78,5 +78,16 @@ window.APP_CONFIG = {
     dataBranch: 'main',
     tokenCipher: "140015311212512f52115945102c6810360e142122230c2a09313d156362427b74395c35372a415a",
     dataPath: 'data/scores'
+  },
+
+  /* ---------- 决赛阶段 ----------
+     入口：https://caohua13.github.io/peiyin-scoring/?mode=final
+     不带 ?mode=final 时仍为初赛评分系统，互不影响 */
+  finals: {
+    defaultPhase: 'prelim',        // 'prelim' | 'final'
+    judges: ['j1', 'j2', 'j3'],    // 决赛参评评委（3 位）
+    worksUrl: 'data/finals-works.json',
+    dataPath: 'data/final-scores', // 存在 peiyin-scores 仓库下
+    disputeGap: 15                 // 分歧度超过 15 分标记复议
   }
 };
