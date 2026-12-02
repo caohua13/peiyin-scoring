@@ -88,6 +88,7 @@ window.APP_CONFIG = {
     judges: ['j1', 'j2', 'j3'],    // 决赛参评评委（3 位）
     worksUrl: 'data/finals-works.json',
     dataPath: 'data/final-scores', // 存在 peiyin-scores 仓库下
+    submissionsUrl: 'https://caohua13.github.io/peiyin-submissions/data/final-submissions.json',
     disputeGap: 15                 // 分歧度超过 15 分标记复议
   }
 };
