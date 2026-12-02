@@ -1,14 +1,46 @@
 /* ============================================================
    app.js —— 应用外壳、登录页、路由
    ============================================================ */
-import { getAccounts, login, current, logout } from './auth.js';
-import { store } from './store.js';
+import { getAccounts, getConfig, login, current, logout } from './auth.js';
+import { store as prelimStore, createStore } from './store.js';
 import { h, icon, toast, modal, clear, escapeHtml, confirmDialog } from './ui.js';
 import { renderJudge } from './views/judge.js';
 import { renderScorer } from './views/scorer.js';
 import { openRulebook } from './views/rulebook.js';
 
 const APP = document.getElementById('app');
+
+/* ---------------- 阶段（初赛 / 决赛） ----------------
+   ?mode=final  → 决赛评分（3 位评委、算术平均、分歧度复议）
+   不带参数     → 初赛评分（原有 9 位评委、去极值平均）
+------------------------------------------------------- */
+const CFG = getConfig() || {};
+const PHASE = (() => {
+  const q = new URLSearchParams(location.search).get('mode');
+  if (q === 'final' || q === 'prelim') return q;
+  return CFG.finals && CFG.finals.defaultPhase === 'final' ? 'final' : 'prelim';
+})();
+const IS_FINAL = PHASE === 'final';
+
+const store = IS_FINAL
+  ? createStore({
+    ns: 'final',
+    worksUrl: (CFG.finals && CFG.finals.worksUrl) || 'data/finals-works.json',
+    dataPath: (CFG.finals && CFG.finals.dataPath) || 'data/final-scores',
+    worksKey: 'dubbing.works.final.v1',
+    dqKey: 'dubbing.dq.final.v1'
+  })
+  : prelimStore;
+
+/** 当前阶段的评委名单 */
+function phaseJudges() {
+  const all = getAccounts().filter(a => a.role === 'judge');
+  if (!IS_FINAL) return all;
+  const ids = (CFG.finals && Array.isArray(CFG.finals.judges)) ? CFG.finals.judges : ['j1', 'j2', 'j3'];
+  return ids.map(id => all.find(a => a.id === id)).filter(Boolean);
+}
+
+const PHASE_LABEL = IS_FINAL ? '决赛' : '初赛';
 
 let session = null;
 let syncUnsub = null;
@@ -36,7 +68,7 @@ function onRoute() {
 function renderLogin() {
   if (syncUnsub) { syncUnsub(); syncUnsub = null; }
   const accounts = getAccounts();
-  const judges = accounts.filter(a => a.role === 'judge');
+  const judges = phaseJudges();
   const scorer = accounts.find(a => a.role === 'scorer');
   let selected = null;
   let showPass = false;
@@ -119,7 +151,7 @@ function renderLogin() {
       h('div', { class: 'login-brand-mark' }, icon('music', 24)),
       h('div', {},
         h('div', { class: 'login-title' }, '声映红途，财启新程'),
-        h('div', { class: 'login-sub' }, '红色与金融主题配音大赛 · 初赛评分系统')
+        h('div', { class: 'login-sub' }, '红色与金融主题配音大赛 · ' + PHASE_LABEL + '评分系统')
       )
     ),
     h('div', { class: 'login-step' },
@@ -209,7 +241,7 @@ function renderShell() {
     h('div', { class: 'topbar-brand' },
       h('div', { class: 'topbar-mark' }, icon('music', 16)),
       h('div', { class: 'topbar-title' },
-        '初赛评分系统',
+        PHASE_LABEL + '评分系统' + (IS_FINAL ? ' · 3 位评委' : ''),
         h('small', {}, '声映红途，财启新程 · 红色与金融主题配音大赛')
       )
     ),
@@ -224,8 +256,8 @@ function renderShell() {
 
   clear(APP).appendChild(h('div', { class: 'app-shell' }, topbar, content));
 
-  if (isJudge) renderJudge(content, { session, store });
-  else renderScorer(content, { session, store });
+  if (isJudge) renderJudge(content, { session, store, mode: PHASE, judges: phaseJudges() });
+  else renderScorer(content, { session, store, mode: PHASE, judges: phaseJudges() });
 }
 
 /* ---------------- 评分参考细则 ---------------- */
