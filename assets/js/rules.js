@@ -377,18 +377,26 @@ export function computeItemScore(item, trackId) {
   const data = item || {};
   const tiers = data.tiers || {};
   const adjust = data.adjust || {};
+  const free = data.free || {};
+  const freeMode = !!data.freeMode;
   let subtotal = 0, allTiered = true;
   const dims = track.dims.map(dim => {
     const tierName = tiers[dim.key] || null;
-    if (!tierName) allTiered = false;
-    const r = computeDim(track, dim, tierName, adjust[dim.key]);
+    // 自由评分模式：评委直接给分，覆盖定档+增减
+    const rawFree = free[dim.key];
+    const hasFree = freeMode && rawFree != null && isFinite(Number(rawFree));
+    if (!hasFree && !tierName) allTiered = false;
+    const r = hasFree
+      ? { base: clamp(Number(rawFree), 0, dim.max), adjust: 0, final: clamp(Number(rawFree), 0, dim.max), max: dim.max, hasTier: true }
+      : computeDim(track, dim, tierName, adjust[dim.key]);
     subtotal += r.final;
-    return { key: dim.key, name: dim.name, max: dim.max, ...r };
+    return { key: dim.key, name: dim.name, max: dim.max, ...r, free: hasFree };
   });
   const extraDeduct = clamp(Number(data.extraDeduct) || 0, -100, 0);
   const total = clamp(subtotal + extraDeduct, 0, 100);
   return {
     dims, subtotal, extraDeduct, total,
+    freeMode,
     dq: !!data.dq,
     abstain: !!data.abstain,
     review: clamp(Number(data.review) || 0, 0, 6),
@@ -434,8 +442,14 @@ function seededRandom(id) {
  * @param {Array} works          作品数组
  * @param {Object} scoresByJudge { judgeId: { items: {workId: item} } }
  * @param {Array} judges         [{id,name}]
+ * @param {Object} opts          { mode: 'prelim' | 'final' }
+ *   初赛：去极值平均（9 位评委，去掉最高最低）
+ *   决赛：算术平均（3 位评委，不掐极值）；分歧度 = 最高 − 最低；>15 分标记复议
  */
-export function computeResults(works, scoresByJudge, judges) {
+export function computeResults(works, scoresByJudge, judges, opts = {}) {
+  const isFinal = opts.mode === 'final';
+  const DISPUTE_GAP = opts.disputeGap != null ? opts.disputeGap : 15;
+
   const rows = works.map(work => {
     const track = TRACK_MAP[work.track];
     const cells = judges.map(j => {
@@ -453,9 +467,28 @@ export function computeResults(works, scoresByJudge, judges) {
 
     const valid = cells.filter(c => c.state === 'done' && typeof c.total === 'number');
     const totals = valid.map(c => c.total);
-    const trim = trimmedAvg(totals);
+
+    // 决赛：算术平均，不掐极值；初赛：去极值平均
+    let trim;
+    if (isFinal) {
+      const avg = plainAvg(totals);
+      const arr = totals.slice().sort((a, b) => a - b);
+      trim = {
+        avg,
+        high: arr.length ? arr[arr.length - 1] : null,
+        low: arr.length ? arr[0] : null,
+        used: arr,
+        n: arr.length
+      };
+    } else {
+      trim = trimmedAvg(totals);
+    }
+
+    // 决赛分歧度：最高分 − 最低分（评委一致性；越小越一致）
+    const spread = (trim.high != null && trim.low != null) ? round2(trim.high - trim.low) : null;
+    const disputed = isFinal && spread != null && spread > DISPUTE_GAP;
+
     // 复核分均分：按评分说明「加分项与扣分项在均分之后计算，不参与去极值运算」
-    // 复核分不加权去极值，直接取 9 位评委（回避者剔除）复核分的算术平均
     const reviewRaw = plainAvg(cells.filter(c => c.state === 'done' && typeof c.review === 'number').map(c => c.review));
 
     // 系统自动扣分（客观项）
@@ -475,6 +508,9 @@ export function computeResults(works, scoresByJudge, judges) {
       team: work.team, work: work.work, submitter: work.submitter,
       cells, scores: totals, effective: trim.used,
       high: trim.high, low: trim.low,
+      spread,                  // 分歧度：最高 − 最低
+      disputed,                // 超过阈值，需复议
+      disputeGap: DISPUTE_GAP,
       count: totals.length,
       final, finalRaw: trim.avg,
       reviewAvg, reviewRaw,
@@ -510,8 +546,9 @@ export function computeResults(works, scoresByJudge, judges) {
   const overall = rankable;
   const dqList = rows.filter(r => r.dq);
   const pending = rows.filter(r => r.final == null && !r.dq);
+  const disputedList = rows.filter(r => r.disputed && !r.dq && r.final != null);
 
-  return { rows, overall, byTrack, dqList, pending, judges };
+  return { rows, overall, byTrack, dqList, pending, disputedList, judges, mode: isFinal ? 'final' : 'prelim' };
 }
 
 
@@ -540,11 +577,11 @@ export function computeAutoDeduct(work) {
 }
 
 export function compareRows(a, b) {
-  // 1 最终得分（去极值平均，保留两位小数）
+  // 1 最终得分（初赛=去极值平均；决赛=算术平均），保留两位小数
   if ((b.final || 0) !== (a.final || 0)) return (b.final || 0) - (a.final || 0);
-  // 2 同分：先比「极端分歧度」（去掉的最高分与最低分之差，越小越好 = 评委越一致）
-  const spreadA = (a.high != null && a.low != null) ? (a.high - a.low) : 0;
-  const spreadB = (b.high != null && b.low != null) ? (b.high - b.low) : 0;
+  // 2 同分：先比「极端分歧度」（最高分与最低分之差，越小越好 = 评委越一致）
+  const spreadA = a.spread != null ? a.spread : ((a.high != null && a.low != null) ? (a.high - a.low) : 0);
+  const spreadB = b.spread != null ? b.spread : ((b.high != null && b.low != null) ? (b.high - b.low) : 0);
   if (spreadA !== spreadB) return spreadA - spreadB;
   // 3 相同比去极值后的平均分（未四舍五入）
   if ((b.finalRaw || 0) !== (a.finalRaw || 0)) return (b.finalRaw || 0) - (a.finalRaw || 0);
@@ -584,3 +621,107 @@ export function judgeProgress(works, scoresByJudge, judges) {
 }
 
 export function trackById(id) { return TRACK_MAP[id]; }
+
+/* ============================================================
+   决赛：作品整体质量等级认定
+   —— 依据可核验的客观数据（初赛得分与位次、时长、画面分辨率、
+      播放码率）给出 S/A/B/C/D 五档认定、建议分数区间与依据说明。
+   结果仅作评委参考，采纳与否由评委决定，不影响评分上限。
+   ============================================================ */
+export const QUALITY_TIERS = [
+  { key: 'S', label: 'S 级', title: '顶尖水准', desc: '可作为本届范本，语言功底与情感表达俱佳', min: 88, band: [88, 96], color: '#b3261e' },
+  { key: 'A', label: 'A 级', title: '优秀', desc: '完成度高，个别细节仍有打磨空间', min: 85, band: [85, 93], color: '#c2410c' },
+  { key: 'B', label: 'B 级', title: '良好', desc: '整体扎实，表达或技术层面存在明显提升点', min: 82, band: [82, 90], color: '#a16207' },
+  { key: 'C', label: 'C 级', title: '合格', desc: '基本功尚可，感染力与完成度一般', min: 78, band: [78, 86], color: '#4d7c0f' },
+  { key: 'D', label: 'D 级', title: '待提升', desc: '短板明显，需在语言、情感或技术层面重点改进', min: 0, band: [72, 82], color: '#475569' }
+];
+
+/**
+ * @param {Object} work 决赛作品（需含 prelimScore；可选 durationSec / videoBuild）
+ * @param {Object} ctx  { rankInFinal: 初赛在决赛队中的位次, total: 决赛队总数 }
+ */
+export function assessQuality(work, ctx = {}) {
+  const basis = [];
+  const score = typeof work.prelimScore === 'number' ? work.prelimScore : null;
+  let tier = QUALITY_TIERS[QUALITY_TIERS.length - 1];
+
+  if (score != null) {
+    tier = QUALITY_TIERS.find(t => score >= t.min) || QUALITY_TIERS[QUALITY_TIERS.length - 1];
+    basis.push({
+      key: '初赛得分',
+      value: score.toFixed(2) + ' 分',
+      note: ctx.rankInFinal ? `在 20 支决赛队中位列第 ${ctx.rankInFinal}` : ''
+    });
+  } else {
+    basis.push({ key: '初赛得分', value: '暂无', note: '缺少初赛成绩，等级按最低档给出' });
+  }
+
+  // 时长
+  const dur = typeof work.durationSec === 'number' ? work.durationSec : null;
+  if (dur != null) {
+    const m = Math.floor(dur / 60), s = Math.round(dur % 60);
+    const inRange = dur >= 180 && dur <= 480;
+    basis.push({
+      key: '作品时长',
+      value: `${m} 分 ${String(s).padStart(2, '0')} 秒`,
+      note: inRange ? '在 3–8 分钟规定区间内' : '超出 3–8 分钟区间，将触发系统扣分'
+    });
+  } else {
+    basis.push({ key: '作品时长', value: '待检测', note: '视频转码完成后自动补全' });
+  }
+
+  // 画面与码率
+  const vb = work.videoBuild || null;
+  if (vb && vb.width && vb.height) {
+    const px = vb.width * vb.height;
+    const level = px >= 1920 * 1080 ? '1080P 及以上' : px >= 1280 * 720 ? '720P' : '低于 720P';
+    basis.push({
+      key: '画面规格',
+      value: `${vb.width}×${vb.height}（${level}）`,
+      note: px >= 1280 * 720 ? '清晰度满足放映要求' : '清晰度偏低，可能影响观感'
+    });
+    if (vb.playbackMB) {
+      basis.push({ key: '转码体积', value: vb.playbackMB + ' MB', note: '已压缩为统一播放规格' });
+    }
+  } else {
+    basis.push({ key: '画面规格', value: '待检测', note: '视频转码完成后自动补全' });
+  }
+
+  // 素材合规（来自决赛提交页的素材声明）
+  const ms = work.mediaStatement;
+  if (ms) {
+    const cleanVideo = ms.videoOrigin === 'self' || ms.videoOrigin === 'public';
+    const cleanAudio = ms.audioOrigin === 'self';
+    basis.push({
+      key: '素材合规',
+      value: cleanVideo && cleanAudio ? '自查无异常' : '声明存在需关注项',
+      note: cleanVideo && cleanAudio
+        ? '画面与音频来源均为自录或公开素材，人声为队员本人录制'
+        : '提交的素材声明中有非自录项，建议评审核对'
+    });
+    if (!(cleanVideo && cleanAudio)) {
+      // 合规存疑时等级不超过 B
+      const idx = QUALITY_TIERS.findIndex(t => t.key === tier.key);
+      const floorIdx = QUALITY_TIERS.findIndex(t => t.key === 'B');
+      if (idx < floorIdx) tier = QUALITY_TIERS[floorIdx];
+    }
+  }
+
+  // 建议区间：以初赛得分为中心，随等级带宽浮动
+  const mid = score != null ? score : (tier.band[0] + tier.band[1]) / 2;
+  const half = 3.5;
+  const lo = Math.max(0, Math.min(tier.band[0], mid - half));
+  const hi = Math.min(100, Math.max(tier.band[1], mid + half));
+
+  return {
+    tier: tier.key,
+    label: tier.label,
+    title: tier.title,
+    desc: tier.desc,
+    color: tier.color,
+    suggested: [round2(lo), round2(hi)],
+    basis,
+    confidence: score != null && vb ? '较高' : '一般',
+    note: '依据初赛成绩与作品客观指标推导，仅作参考；最终得分以评委打分为准'
+  };
+}
