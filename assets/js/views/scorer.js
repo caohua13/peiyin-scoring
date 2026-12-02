@@ -9,7 +9,11 @@ let pollTimer = null;
 
 export function renderScorer(root, ctx) {
   const { store } = ctx;
-  const judges = getAccounts().filter(a => a.role === 'judge');
+  const isFinal = ctx.mode === 'final';
+  const disputeGap = (isFinal && ctx.disputeGap) || 15;
+  const judges = (Array.isArray(ctx.judges) && ctx.judges.length)
+    ? ctx.judges
+    : getAccounts().filter(a => a.role === 'judge');
 
   const state = {
     tab: 'progress',
@@ -40,7 +44,7 @@ export function renderScorer(root, ctx) {
       try { await store.loadDqDecisions(); } catch (e) { console.warn('[scorer] DQ 同步失败', e); }
       const scores = await store.loadAllScores();
       state.scores = scores;
-      state.results = computeResults(store.works, scores, judges);
+      state.results = computeResults(store.works, scores, judges, { mode: isFinal ? 'final' : 'prelim', disputeGap });
       state.progress = judgeProgress(store.works, scores, judges);
       state.error = '';
       state.lastRefresh = new Date();
@@ -119,7 +123,7 @@ export function renderScorer(root, ctx) {
       statCard('作品总数', works.length, `待提交赛道：${TRACKS.filter(t => !works.some(w => w.track === t.id)).map(t => t.short).join('、') || '无'}`, 'film', true),
       statCard('评分完成度', totalCells ? Math.round((doneCells / totalCells) * 100) + '%' : '0%', `已收 ${doneCells} / ${totalCells} 份评分`, 'checkCircle'),
       statCard('可统分作品', fullyDone, pendingWorks ? `还有 ${pendingWorks} 件未收齐` : '全部作品已收齐', 'chart'),
-      statCard('评委人数', judges.length, '9 位评委独立打分', 'users')
+      statCard('评委人数', judges.length, `${judges.length} 位评委独立打分`, 'users')
     ));
 
     /* 评委进度卡 */
@@ -273,36 +277,54 @@ export function renderScorer(root, ctx) {
 
     const panel = h('div', { class: 'panel' },
       h('div', { class: 'panel-head' },
-        h('div', { class: 'panel-title' }, icon('chart', 16), '统分汇总表', h('span', { class: 'panel-sub' }, '9 位评委去一高一低取平均 · 保留两位小数')),
-        h('div', { class: 'panel-sub' }, '排名：①总排名 ②赛道排名（同分比极端分歧度、剩余有效分）')
+        h('div', { class: 'panel-title' }, icon('chart', 16), '统分汇总表',
+          h('span', { class: 'panel-sub' }, isFinal
+            ? `${judges.length} 位评委取算术平均（不掐极值） · 保留两位小数`
+            : `${judges.length} 位评委去一高一低取平均 · 保留两位小数`)),
+        h('div', { class: 'panel-sub' }, isFinal
+          ? `排名：①最终得分 ②同分比分歧度（小者优先）`
+          : '排名：①总排名 ②赛道排名（同分比极端分歧度、剩余有效分）')
       )
     );
     panel.appendChild(trackTabs);
     panel.appendChild(h('div', { class: 'legend' },
-      h('span', {}, '最终得分 =（9 位评委总分 − 最高分 − 最低分）÷ 7 + 系统自动扣分'),
+      isFinal
+        ? h('span', {}, `最终得分 = ${judges.length} 位评委总分的算术平均 + 系统自动扣分`)
+        : h('span', {}, `最终得分 =（${judges.length} 位评委总分 − 最高分 − 最低分）÷ ${Math.max(1, judges.length - 2)} + 系统自动扣分`),
       h('span', {}, '• 系统自动扣分：时长异常等客观项，所有评委统一执行'),
-      h('span', {}, '• 同分排序：极端分歧度（去高去低之差）→ 去极值平均分 → 剩余有效分逐位比较 → 系统随机'),
-      h('span', {}, '• 标注 "回避" 的作品按剩余评委去极值计算'),
+      h('span', {}, isFinal
+        ? `• 分歧度 = 最高分 − 最低分，超过 ${disputeGap} 分标红「复议」；同分时分歧度小者排前`
+        : '• 同分排序：极端分歧度（去高去低之差）→ 去极值平均分 → 剩余有效分逐位比较 → 系统随机'),
+      h('span', {}, '• 标注 "回避" 的作品按剩余评委计算'),
       h('span', {}, '• DQ = 取消资格，不参与排名')
     ));
 
     const tableWrap = h('div', { class: 'table-wrap' });
     const table = h('table', { class: 'tally' });
+    const headRow1 = [
+      h('th', { rowspan: 2, class: 'left' }, '队伍名称'),
+      h('th', { rowspan: 2, class: 'left' }, '作品名称'),
+      h('th', { rowspan: 2 }, '赛道编号'),
+      h('th', { colspan: judges.length, class: 'grp' }, '评委总分')
+    ];
+    if (isFinal) {
+      headRow1.push(h('th', {
+        rowspan: 2,
+        title: `最高分 − 最低分；超过 ${disputeGap} 分标记为「复议」`
+      }, '分歧度'));
+    } else {
+      headRow1.push(h('th', { rowspan: 2 }, '去高'), h('th', { rowspan: 2 }, '去低'));
+    }
+    headRow1.push(
+      h('th', { rowspan: 2 }, '均分'),
+      h('th', { rowspan: 2 }, '系统扣分'),
+      h('th', { rowspan: 2 }, '最终得分'),
+      h('th', { rowspan: 2 }, '总排名'),
+      h('th', { rowspan: 2 }, '赛道排名'),
+      h('th', { rowspan: 2, style: { width: '78px' } }, '裁定')
+    );
     const groups = h('thead', {},
-      h('tr', {},
-        h('th', { rowspan: 2, class: 'left' }, '队伍名称'),
-        h('th', { rowspan: 2, class: 'left' }, '作品名称'),
-        h('th', { rowspan: 2 }, '赛道编号'),
-        h('th', { colspan: judges.length, class: 'grp' }, '评委总分'),
-        h('th', { rowspan: 2 }, '去高'),
-        h('th', { rowspan: 2 }, '去低'),
-        h('th', { rowspan: 2 }, '均分'),
-        h('th', { rowspan: 2 }, '系统扣分'),
-        h('th', { rowspan: 2 }, '最终得分'),
-        h('th', { rowspan: 2 }, '总排名'),
-        h('th', { rowspan: 2 }, '赛道排名'),
-        h('th', { rowspan: 2, style: { width: '78px' } }, '裁定')
-      ),
+      h('tr', {}, ...headRow1),
       h('tr', {}, ...judges.map(j => h('th', {}, j.name.replace('评委', '评'))))
     );
     const tbody = h('tbody', {});
@@ -324,8 +346,19 @@ export function renderScorer(root, ctx) {
         else if (cell && cell.state === 'partial') { txt = '…'; cls = 't-judge empty'; title = '未填完整'; }
         tr.appendChild(h('td', { class: cls, title }, txt));
       });
-      tr.appendChild(h('td', {}, r.high != null ? r.high.toFixed(1) : '—'));
-      tr.appendChild(h('td', {}, r.low != null ? r.low.toFixed(1) : '—'));
+      if (isFinal) {
+        tr.appendChild(h('td', {
+          class: 't-spread' + (r.disputed ? ' disputed' : ''),
+          title: r.disputed
+            ? `分歧度 ${r.spread} 分，已超过 ${disputeGap} 分阈值，建议复议`
+            : (r.spread != null ? `分歧度 ${r.spread} 分（越小说明评委越一致）` : '暂无完整评分')
+        },
+          r.spread != null ? r.spread.toFixed(1) : '—',
+          r.disputed ? h('span', { class: 'dispute-tag' }, '复议') : null));
+      } else {
+        tr.appendChild(h('td', {}, r.high != null ? r.high.toFixed(1) : '—'));
+        tr.appendChild(h('td', {}, r.low != null ? r.low.toFixed(1) : '—'));
+      }
       tr.appendChild(h('td', { class: 't-avg' }, r.finalRaw != null ? r.finalRaw.toFixed(2) : '—'));
       tr.appendChild(h('td', { style: { color: r.autoDeduct && r.autoDeduct.total < 0 ? 'var(--primary)' : 'var(--text-4)' } }, r.autoDeduct && r.autoDeduct.total < 0 ? String(r.autoDeduct.total) : '—'));
       tr.appendChild(h('td', { class: 't-final' }, r.final != null ? r.final.toFixed(2) : '—'));
@@ -348,7 +381,7 @@ export function renderScorer(root, ctx) {
     const missing = state.results.pending;
     if (missing.length) {
       panel.appendChild(h('div', { style: { padding: '10px 14px', fontSize: '11.5px', color: 'var(--orange)', borderTop: '1px solid var(--line-2)', background: '#fffaf5' } },
-        icon('alert', 13), ' 仍有 ' + missing.length + ' 件作品未收齐全部 9 位评委评分，最终得分暫按已收有效分计算：' + missing.map(m => m.code).join('、')));
+        icon('alert', 13), ' 仍有 ' + missing.length + ' 件作品未收齐全部 ' + judges.length + ' 位评委评分，最终得分暂按已收有效分计算：' + missing.map(m => m.code).join('、')));
     }
     body.appendChild(panel);
 
@@ -711,7 +744,7 @@ export function renderScorer(root, ctx) {
 
   /* ---------------- 启动 ---------------- */
   renderHead();
-  body.appendChild(h('div', { class: 'empty-state' }, icon('refresh', 26), h('div', { class: 'empty-title' }, '正在汇总 9 位评委数据…')));
+  body.appendChild(h('div', { class: 'empty-state' }, icon('refresh', 26), h('div', { class: 'empty-title' }, '正在汇总 ' + judges.length + ' 位评委数据…')));
   load(false);
   pollTimer = setInterval(() => { if (document.visibilityState !== 'hidden') load(false); }, 30000);
 }
