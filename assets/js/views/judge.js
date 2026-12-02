@@ -1,7 +1,7 @@
 /* ============================================================
    views/judge.js —— 评委端：作品列表 + 视频播放 + 评分表
    ============================================================ */
-import { TRACKS, TRACK_MAP, computeItemScore, computeDim, TIER_RATE, computeAutoDeduct } from '../rules.js';
+import { TRACKS, TRACK_MAP, computeItemScore, computeDim, TIER_RATE, computeAutoDeduct, assessQuality, QUALITY_TIERS, clamp } from '../rules.js';
 import { h, icon, clear, toast, debounce, modal, fmtDuration, fmtTime, fmtDurationCN } from '../ui.js';
 import { openRulebook } from './rulebook.js';
 
@@ -9,7 +9,17 @@ const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export function renderJudge(root, ctx) {
   const { session, store } = ctx;
+  const isFinal = ctx.mode === 'final';
+  const disputeGap = (isFinal && ctx.disputeGap) || 15;
   const judgeId = session.accountId;
+
+  /** 决赛：作品整体质量等级认定的上下文（初赛在决赛队中的位次） */
+  function gradeCtx(work) {
+    if (!isFinal) return {};
+    const list = store.works.filter(w => typeof w.prelimScore === 'number').slice().sort((a, b) => b.prelimScore - a.prelimScore);
+    const idx = list.findIndex(w => w.id === work.id);
+    return { rankInFinal: idx >= 0 ? idx + 1 : null, total: store.works.length };
+  }
 
   let activeNoteEl = null;
   let activeNoteWorkId = null;
@@ -229,8 +239,89 @@ export function renderJudge(root, ctx) {
     const scoreCard = buildScoreCard(work, track, draft);
 
     mainPanel.appendChild(head);
+    if (isFinal) mainPanel.appendChild(buildQualityCard(work, draft));
     mainPanel.appendChild(h('div', { class: 'judge-grid' }, playerCol, scoreCard));
     renderActionBar(work);
+  }
+
+  /* ---------------- 决赛：整体质量等级认定（评委参考） ---------------- */
+  function buildQualityCard(work, draft) {
+    const g = assessQuality(work, gradeCtx(work));
+    const ad = draft.qualityAdopt;          // undefined=未处理 / true=采纳 / false=忽略
+
+    const basisEl = h('div', { class: 'qc-basis' },
+      ...g.basis.map(b => h('div', { class: 'qc-basis-row' },
+        h('span', { class: 'qc-k' }, b.key),
+        h('span', { class: 'qc-v' }, b.value),
+        b.note ? h('span', { class: 'qc-n' }, b.note) : null
+      ))
+    );
+
+    const statusEl = h('div', { class: 'qc-status' },
+      ad === true
+        ? h('span', { class: 'chip chip-green' }, '已采纳此参考区间')
+        : ad === false
+          ? h('span', { class: 'chip' }, '已忽略（按自身判断打分）')
+          : h('span', { class: 'chip chip-orange' }, '尚未处理')
+    );
+
+    const btnAdopt = h('button', {
+      class: 'btn btn-sm' + (ad === true ? ' btn-primary' : ''),
+      onclick: () => {
+        draft.qualityAdopt = true;
+        draft.qualityTier = g.tier;
+        draft.qualityRange = g.suggested;
+        state.dirty = true;
+        rerenderMain();
+        toast('已采纳参考区间 ' + g.suggested[0] + '–' + g.suggested[1] + ' 分', 'ok');
+      }
+    }, icon('check', 13), '采纳');
+
+    const btnIgnore = h('button', {
+      class: 'btn btn-sm' + (ad === false ? ' btn-primary' : ''),
+      onclick: () => {
+        draft.qualityAdopt = false;
+        delete draft.qualityTier;
+        delete draft.qualityRange;
+        state.dirty = true;
+        rerenderMain();
+        toast('已忽略等级认定，按自身判断打分');
+      }
+    }, icon('minus', 13), '忽略');
+
+    const card = h('div', { class: 'quality-card tier-' + g.tier },
+      h('div', { class: 'qc-head' },
+        h('div', { class: 'qc-title' },
+          icon('star', 15),
+          '作品整体质量等级认定',
+          h('span', { class: 'qc-sub' }, '系统依据客观数据推导 · 仅供参考')
+        ),
+        h('div', { class: 'qc-actions' }, statusEl, btnAdopt, btnIgnore)
+      ),
+      h('div', { class: 'qc-body' },
+        h('div', { class: 'qc-tierbox' },
+          h('div', { class: 'qc-tier', style: { color: g.color } }, g.tier),
+          h('div', { class: 'qc-tierinfo' },
+            h('div', { class: 'qc-tierlabel' }, g.label + ' · ' + g.title),
+            h('div', { class: 'qc-tierdesc' }, g.desc),
+            h('div', { class: 'qc-range' },
+              '建议得分区间 ', h('b', {}, g.suggested[0].toFixed(1) + ' – ' + g.suggested[1].toFixed(1)), ' 分',
+              h('span', { class: 'qc-conf' }, '（置信度 ' + g.confidence + '）')
+            )
+          )
+        ),
+        basisEl
+      ),
+      h('div', { class: 'qc-foot' }, g.note)
+    );
+    return card;
+  }
+
+  function rerenderMain() {
+    const scrollTop = mainPanel.querySelector('.score-card')?.scrollTop || 0;
+    renderMain();
+    const sc = mainPanel.querySelector('.score-card');
+    if (sc) sc.scrollTop = scrollTop;
   }
 
   /* ---------------- 播放器 ---------------- */
@@ -357,15 +448,28 @@ export function renderJudge(root, ctx) {
 
   /* ---------------- 评分表 ---------------- */
   function buildScoreCard(work, track, draft) {
-    const card = h('div', { class: 'score-card' });
+    const card = h('div', { class: 'score-card' + (draft.freeMode ? ' free-mode' : '') });
+    const freeToggle = h('button', {
+      class: 'btn btn-sm' + (draft.freeMode ? ' btn-primary' : ''),
+      title: '在「定档 + 增减」与「自由评分」之间切换；切换不会清空已填分数'
+    }, icon('sliders', 12), draft.freeMode ? '自由评分' : '定档评分');
+    freeToggle.addEventListener('click', () => {
+      draft.freeMode = !draft.freeMode;
+      if (draft.freeMode && !draft.free) draft.free = {};
+      onDraftChange(work, true);
+      rerenderMain();
+      toast(draft.freeMode ? '已切换为自由评分：每个维度直接输入分数' : '已切换为定档评分：先定档再增减', 'ok');
+    });
+
     const head = h('div', { class: 'score-card-head' },
       h('div', { class: 'score-card-title' }, icon('sliders', 16), '评分表', h('span', { class: 'score-card-sub' }, track.name + ' · 满分 100')),
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+        freeToggle,
         h('button', {
           class: 'btn btn-sm', title: '打开完整评分参考细则',
           onclick: () => openRulebook('track-' + track.id)
         }, icon('bookmark', 12), '细则'),
-        h('div', { class: 'chip chip-blue' }, '先定档 · 后增减')
+        h('div', { class: 'chip chip-blue' }, draft.freeMode ? '自由给分' : '先定档 · 后增减')
       )
     );
     const list = h('div', { class: 'dim-list' });
@@ -418,6 +522,29 @@ export function renderJudge(root, ctx) {
         adjustInput.value = n === 0 ? '' : String(n);
       });
 
+      /* --- 自由评分输入（切换后替代定档 + 增减） --- */
+      const freeInput = h('input', {
+        class: 'free-input', type: 'text', inputmode: 'decimal',
+        value: (draft.free && draft.free[dim.key] != null) ? String(draft.free[dim.key]) : '',
+        placeholder: '0', title: `直接给分（0 – ${dim.max}）`
+      });
+      freeInput.addEventListener('input', () => {
+        draft.free = draft.free || {};
+        const raw = freeInput.value.trim();
+        if (raw === '' || raw === '-' || raw === '+' || raw === '.') {
+          delete draft.free[dim.key];
+        } else {
+          const n = Number(raw);
+          if (isFinite(n)) draft.free[dim.key] = clamp(n, 0, dim.max);
+        }
+        refreshRow(row, dim, draft, finalEl, tierGroup);
+        onDraftChange(work, false);
+      });
+      freeInput.addEventListener('blur', () => {
+        const v = draft.free ? draft.free[dim.key] : null;
+        freeInput.value = (v == null) ? '' : String(v);
+      });
+
       const refTable = h('div', { class: 'dim-ref' },
         h('table', {}, h('tbody', {}, dim.refs.map(r => h('tr', {},
           h('td', {}, r.text),
@@ -440,6 +567,7 @@ export function renderJudge(root, ctx) {
       row.appendChild(h('div', { class: 'dim-body' },
         tierGroup,
         h('div', { class: 'adjust-wrap' }, minusBtn, adjustInput, plusBtn, h('span', { class: 'adjust-label' }, '增减')),
+        h('div', { class: 'free-wrap' }, freeInput, h('span', { class: 'adjust-label' }, '直接给分')),
         finalEl
       ));
       row.appendChild(refTable);
@@ -455,6 +583,18 @@ export function renderJudge(root, ctx) {
   }
 
   function refreshRow(row, dim, draft, finalEl, tierGroup) {
+    // 自由评分模式：直接用输入值
+    if (draft.freeMode) {
+      const v = draft.free ? draft.free[dim.key] : null;
+      const has = v != null && v !== '' && isFinite(Number(v));
+      const val = has ? clamp(Number(v), 0, dim.max) : null;
+      row.classList.toggle('free-on', true);
+      row.classList.toggle('filled', has);
+      finalEl.classList.toggle('none', !has);
+      finalEl.innerHTML = has ? `最终 <b>${val}</b> /${dim.max}` : `最终 <b>—</b> /${dim.max}`;
+      return;
+    }
+    row.classList.toggle('free-on', false);
     const tierName = draft.tiers[dim.key];
     const adj = Number(draft.adjust[dim.key]) || 0;
     tierGroup.querySelectorAll('.tier-btn').forEach(b => b.classList.toggle('on', b.dataset.tier === tierName));
