@@ -50,10 +50,64 @@ async function boot() {
   try {
     await store.loadWorks();
   } catch (e) { console.error(e); }
+  if (IS_FINAL) {
+    try { await mergeFinalSubmissions(store); } catch (e) { console.warn('[final] 提交记录合并失败', e); }
+  }
   session = current();
   if (session) renderShell();
   else renderLogin();
   window.addEventListener('hashchange', onRoute);
+}
+
+/* ---------------- 决赛：把作品提交信息合并进作品清单 ----------------
+   队伍提交后，作品名称 / 时长 / 成员 / 素材声明 / 转码规格
+   会随提交记录一起更新到这里，无需重新发布静态清单。 */
+const SUBMISSIONS_URL = (CFG.finals && CFG.finals.submissionsUrl)
+  || 'https://caohua13.github.io/peiyin-submissions/data/final-submissions.json';
+
+async function mergeFinalSubmissions(st) {
+  const res = await fetch(SUBMISSIONS_URL + '?t=' + Date.now(), { cache: 'no-cache' });
+  if (!res.ok) return;
+  const doc = await res.json();
+  const items = (doc && doc.items) || {};
+  let n = 0;
+
+  st.works.forEach(w => {
+    const s = items[w.code];
+    if (!s) return;
+    n++;
+
+    if (s.work) {
+      if (s.work.name) w.work = s.work.name;
+      if (typeof s.work.durationSec === 'number') w.durationSec = s.work.durationSec;
+      if (s.work.intro) w.intro = s.work.intro;
+      if (s.work.createIdea) w.createIdea = s.work.createIdea;
+      if (s.work.dubForm) w.dubForm = s.work.dubForm;
+    }
+    if (Array.isArray(s.members) && s.members.length) {
+      w.members = s.members.map(m => ({
+        name: m.name, sid: m.sid, college: m.college, leader: !!m.leader, role: m.role || ''
+      }));
+      const leader = w.members.find(m => m.leader);
+      if (leader && leader.name) w.submitter = leader.name;
+    }
+    if (s.mediaStatement) w.mediaStatement = s.mediaStatement;
+    if (s.video) {
+      w.videoBuild = {
+        status: s.video.status || 'pending',
+        playbackMB: s.video.playbackMB || null,
+        width: s.video.width || null,
+        height: s.video.height || null,
+        sizeMB: s.video.sizeMB || null
+      };
+      if (s.video.playbackUrl) w.video.src = s.video.playbackUrl;
+      if (typeof s.video.durationSec === 'number') w.durationSec = s.video.durationSec;
+    }
+    if (s.submittedAt) w.submittedAt = s.submittedAt;
+    w.submitted = true;
+  });
+
+  if (n) console.info('[final] 已合并 ' + n + ' 份作品提交信息');
 }
 
 function onRoute() {
