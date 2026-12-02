@@ -687,24 +687,40 @@ export function assessQuality(work, ctx = {}) {
     basis.push({ key: '画面规格', value: '待检测', note: '视频转码完成后自动补全' });
   }
 
-  // 素材合规（来自决赛提交页的素材声明）
+  // 素材声明（来自决赛提交页；字段沿用提交页的取值）
   const ms = work.mediaStatement;
   if (ms) {
-    const cleanVideo = ms.videoOrigin === 'self' || ms.videoOrigin === 'public';
-    const cleanAudio = ms.audioOrigin === 'self';
+    const VIDEO_SRC = {
+      original: { label: '团队原创拍摄/制作', clean: true },
+      ai: { label: 'AI 生成画面', clean: true, note: '允许，按「搬运或 AI 生成」条款最多扣 1 分' },
+      film: { label: '搬运影视片段', clean: true, note: '允许，按「搬运或 AI 生成」条款最多扣 1 分' },
+      network: { label: '网络素材', clean: true, note: '允许，按「搬运或 AI 生成」条款最多扣 1 分' },
+      mix: { label: '多种来源混合', clean: true, note: '允许，按实际使用条款计扣' }
+    };
+    const vs = VIDEO_SRC[ms.videoSource] || { label: '未声明', clean: true };
     basis.push({
-      key: '素材合规',
-      value: cleanVideo && cleanAudio ? '自查无异常' : '声明存在需关注项',
-      note: cleanVideo && cleanAudio
-        ? '画面与音频来源均为自录或公开素材，人声为队员本人录制'
-        : '提交的素材声明中有非自录项，建议评审核对'
+      key: '画面素材',
+      value: vs.label,
+      note: vs.note || '无扣分项'
     });
-    if (!(cleanVideo && cleanAudio)) {
-      // 合规存疑时等级不超过 B
+
+    const audioClean = ms.audioRecording === 'self';
+    basis.push({
+      key: '人声录制',
+      value: audioClean ? '全部本人录制' : (ms.audioRecording === 'partial' ? '部分非本人录制' : '未声明'),
+      note: audioClean
+        ? '符合「人声须由本队成员本人录制」要求'
+        : '与「严禁 AI 配音 / 他人代配」条款存在冲突风险，建议评审核对音频'
+    });
+
+    if (!audioClean) {
+      // 人声录制存疑时，等级上限压到 B
       const idx = QUALITY_TIERS.findIndex(t => t.key === tier.key);
       const floorIdx = QUALITY_TIERS.findIndex(t => t.key === 'B');
       if (idx < floorIdx) tier = QUALITY_TIERS[floorIdx];
     }
+  } else {
+    basis.push({ key: '素材合规', value: '待提交', note: '作品提交后自动补全声明信息' });
   }
 
   // 建议区间：以初赛得分为中心，随等级带宽浮动
