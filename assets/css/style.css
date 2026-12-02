@@ -794,3 +794,85 @@ textarea.input{height:auto;padding:8px 10px;line-height:1.6;resize:vertical;min-
 .btn-dq-warn:hover{background:#fff1d6;border-color:var(--orange)}
 .btn-dq-on{background:var(--primary);border:1px solid var(--primary);color:#fff;font-weight:600}
 .btn-dq-on:hover{background:var(--primary-hover)}
+
+/* ============================================================
+   决赛专用：整体质量等级认定卡片 / 分歧度标记 / 自由评分
+   ============================================================ */
+
+/* ---------- 质量等级认定卡片 ---------- */
+.quality-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm);
+}
+.quality-card .qc-head{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:9px 13px;border-bottom:1px solid var(--line-2);background:var(--bg-2);
+}
+.quality-card .qc-title{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--text-1)}
+.quality-card .qc-title svg{color:var(--orange)}
+.quality-card .qc-sub{font-weight:400;font-size:var(--fs-xxs);color:var(--text-3)}
+.quality-card .qc-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.quality-card .qc-status{display:flex;align-items:center;margin-right:2px}
+
+.quality-card .qc-body{display:flex;gap:14px;padding:11px 13px;align-items:flex-start;flex-wrap:wrap}
+.quality-card .qc-tierbox{display:flex;gap:11px;align-items:flex-start;min-width:238px;flex:0 0 auto}
+.quality-card .qc-tier{
+  font-family:var(--mono);font-size:34px;line-height:1;font-weight:800;
+  letter-spacing:-1px;padding:2px 4px 0 0;
+}
+.quality-card .qc-tierinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.quality-card .qc-tierlabel{font-size:var(--fs-sm);font-weight:600;color:var(--text-1)}
+.quality-card .qc-tierdesc{font-size:var(--fs-xs);color:var(--text-3);line-height:1.5}
+.quality-card .qc-range{font-size:var(--fs-xs);color:var(--text-2);margin-top:2px}
+.quality-card .qc-range b{color:var(--primary);font-family:var(--mono);font-size:var(--fs-sm)}
+.quality-card .qc-conf{color:var(--text-4);font-size:var(--fs-xxs)}
+
+.quality-card .qc-basis{
+  flex:1 1 300px;min-width:0;display:grid;grid-template-columns:1fr 1fr;
+  gap:3px 16px;padding-left:14px;border-left:1px dashed var(--line);
+}
+.quality-card .qc-basis-row{display:flex;align-items:baseline;gap:6px;font-size:var(--fs-xs);min-width:0}
+.quality-card .qc-k{color:var(--text-3);flex:0 0 auto;white-space:nowrap}
+.quality-card .qc-k::after{content:"："}
+.quality-card .qc-v{color:var(--text-1);font-weight:600;flex:0 0 auto;font-family:var(--mono);font-size:var(--fs-xs)}
+.quality-card .qc-n{color:var(--text-3);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.quality-card .qc-foot{
+  padding:7px 13px;font-size:var(--fs-xxs);color:var(--text-3);
+  border-top:1px solid var(--line-2);background:var(--bg-2);
+}
+
+/* 等级配色（左侧竖条） */
+.quality-card.tier-S{border-left:3px solid #b3261e}
+.quality-card.tier-A{border-left:3px solid #c2410c}
+.quality-card.tier-B{border-left:3px solid #a16207}
+.quality-card.tier-C{border-left:3px solid #4d7c0f}
+.quality-card.tier-D{border-left:3px solid #94a3b8}
+
+@media (max-width:900px){
+  .quality-card .qc-basis{grid-template-columns:1fr;padding-left:0;border-left:none;border-top:1px dashed var(--line);padding-top:8px}
+}
+
+/* ---------- 统分表：分歧度 / 复议标记 ---------- */
+.tally td.t-spread{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.tally td.t-spread.disputed{color:var(--primary);background:var(--primary-soft)}
+.dispute-tag{
+  display:inline-block;margin-left:3px;padding:0 3px;border-radius:3px;
+  font-family:var(--sans);font-size:9.5px;font-weight:600;line-height:14px;
+  color:#fff;background:var(--primary);vertical-align:1px;
+}
+.tally tr.disputed-row > td{background:#fffafa}
+
+/* ---------- 自由评分模式 ---------- */
+.dim-row .free-wrap{display:none;align-items:center;gap:4px}
+.dim-row.free-on .tier-group,
+.dim-row.free-on .adjust-wrap{display:none}
+.dim-row.free-on .free-wrap{display:flex}
+.dim-row .free-input{
+  width:58px;height:28px;text-align:center;font-family:var(--mono);font-size:var(--fs-base);
+  font-weight:600;color:var(--text-1);border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:var(--bg-2);outline:none;padding:0 4px;
+}
+.dim-row .free-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 2px var(--primary-soft)}
+.dim-row.filled .free-input{border-color:var(--primary-line);background:#fff}
+.score-card.free-mode .score-card-head .chip-blue{background:var(--orange-soft);color:var(--orange)}
