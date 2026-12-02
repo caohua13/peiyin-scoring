@@ -54,20 +54,24 @@ function writeLS(key, val) {
 }
 
 class Store {
-  constructor() {
+  constructor(opts = {}) {
     this.cfg = getConfig() || {};
     const gh = this.cfg.github || {};
+    this.ns = opts.ns || '';                        // 命名空间：区分初赛 / 决赛
+    this.worksUrl = opts.worksUrl || 'data/works.json';
     this.gh = {
       owner: gh.owner || '',
       repo: gh.repo || '',
       branch: gh.branch || 'main',
       token: gh.token || decipherToken(gh.tokenCipher),
-      dataPath: gh.dataPath || 'data/scores',
+      dataPath: opts.dataPath || gh.dataPath || 'data/scores',
       // 评分数据可放在独立仓库（避免每次保存触发站点重新构建）
       dataOwner: gh.dataOwner || gh.owner || '',
       dataRepo: gh.dataRepo || gh.repo || '',
       dataBranch: gh.dataBranch || gh.branch || 'main'
     };
+    this._worksKey = opts.worksKey || LS.works;
+    this._dqKey = opts.dqKey || DQ_KEY;
     this.cloud = !!(this.gh.owner && this.gh.repo && this.gh.token);
     this.works = [];
     this.meta = {};
@@ -96,26 +100,26 @@ class Store {
       return this.works;
     }
     try {
-      const res = await fetch('data/works.json?t=' + Date.now(), { cache: 'no-cache' });
+      const res = await fetch(this.worksUrl + '?t=' + Date.now(), { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
       this.works = json.works || [];
       this.meta = json.meta || {};
-      writeLS(LS.works, json);
+      writeLS(this._worksKey, json);
       // 合并统分员的取消资格裁定（云端）
       await this.loadDqDecisions();
     } catch (e) {
-      const cached = readLS(LS.works);
+      const cached = readLS(this._worksKey);
       if (cached && cached.works) { this.works = cached.works; this.meta = cached.meta || {}; }
       else { this.works = []; this.meta = {}; }
-      console.warn('[store] works.json 读取失败，使用缓存/空清单', e);
+      console.warn('[store] 作品清单读取失败，使用缓存/空清单', e);
     }
     return this.works;
   }
 
   /* ---------- 取消资格（DQ）裁定：统分员最终决定权 ---------- */
   readLocalDQ() {
-    return readLS(DQ_KEY, {}) || {};
+    return readLS(this._dqKey, {}) || {};
   }
   async loadDqDecisions() {
     let store = this.readLocalDQ();
@@ -132,7 +136,7 @@ class Store {
         }
       } catch (e) { console.warn('[store] DQ 裁定读取失败', e); }
     }
-    writeLS(DQ_KEY, store);
+    writeLS(this._dqKey, store);
     this.applyDq(store);
     return store;
   }
@@ -152,7 +156,7 @@ class Store {
       at: new Date().toISOString(),
       basis: opts.basis || ''
     };
-    writeLS(DQ_KEY, map);
+    writeLS(this._dqKey, map);
     this.applyDq(map);
     if (this.cloud) {
       const payload = { updatedAt: new Date().toISOString(), items: map };
@@ -187,12 +191,13 @@ class Store {
   }
 
   /* ---------- 本地评分 ---------- */
+  _scoreKey(judgeId) { return this.ns ? LS.score(this.ns + '.' + judgeId) : LS.score(judgeId); }
   readLocal(judgeId) {
-    const d = readLS(LS.score(judgeId));
+    const d = readLS(this._scoreKey(judgeId));
     return d && d.items ? d : { judgeId, items: {} };
   }
   writeLocal(judgeId, data) {
-    writeLS(LS.score(judgeId), Object.assign({ judgeId }, data, { cachedAt: new Date().toISOString() }));
+    writeLS(this._scoreKey(judgeId), Object.assign({ judgeId }, data, { cachedAt: new Date().toISOString() }));
   }
 
   /* ---------- GitHub 基础 ---------- */
@@ -406,4 +411,10 @@ class Store {
 }
 
 export const store = new Store();
+
+/** 创建独立命名空间的 Store（用于决赛，与初赛数据完全隔离） */
+export function createStore(opts) {
+  return new Store(opts);
+}
+
 export default store;
