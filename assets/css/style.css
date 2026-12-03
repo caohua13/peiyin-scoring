@@ -926,3 +926,9 @@ textarea.input{height:auto;padding:8px 10px;line-height:1.6;resize:vertical;min-
 .qc-foot .qc-ref + .qc-ref{margin-top:1px}
 .qc-foot{display:flex;flex-direction:column;gap:2px}
 .qc-basis-row .qc-v{flex:1;line-height:1.55}
+/* AI 听觉识别：声学指标条 */
+.qc-audio{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;padding:7px 9px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px}
+.qc-audio-t{font-size:11px;color:#6b7280;font-weight:600;margin-right:2px}
+.qc-audio-chip{display:inline-flex;align-items:baseline;gap:2px;font-size:11px;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:2px 6px}
+.qc-audio-chip i{font-style:normal;color:#6b7280;margin-right:1px}
+.qc-audio-chip b{font-weight:700;color:#111827}
