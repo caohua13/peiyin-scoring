@@ -3,6 +3,7 @@
    ============================================================ */
 import { getAccounts, getConfig, login, current, logout } from './auth.js';
 import { store as prelimStore, createStore } from './store.js';
+import { useFinalRubric } from './rules.js';
 import { h, icon, toast, modal, clear, escapeHtml, confirmDialog } from './ui.js';
 import { renderJudge } from './views/judge.js';
 import { renderScorer } from './views/scorer.js';
@@ -21,6 +22,9 @@ const PHASE = (() => {
   return CFG.finals && CFG.finals.defaultPhase === 'final' ? 'final' : 'prelim';
 })();
 const IS_FINAL = PHASE === 'final';
+
+/* 决赛使用三大赛道统一评分标准；初赛沿用原细则（已有成绩依赖原维度） */
+if (IS_FINAL) useFinalRubric();
 
 const store = IS_FINAL
   ? createStore({
