@@ -379,6 +379,32 @@ export function computeItemScore(item, trackId) {
   const adjust = data.adjust || {};
   const free = data.free || {};
   const freeMode = !!data.freeMode;
+
+  /* 直接打总分：不看维度，只用评委给的总分 */
+  if (data.mode === 'total') {
+    const hasTotal = data.total != null && data.total !== '' && isFinite(Number(data.total));
+    const base = hasTotal ? clamp(Number(data.total), 0, 100) : 0;
+    const extraDeduct0 = clamp(Number(data.extraDeduct) || 0, -100, 0);
+    return {
+      dims: track.dims.map(dim => ({
+        key: dim.key, name: dim.name, max: dim.max,
+        base: null, adjust: 0, final: null, hasTier: false, free: false
+      })),
+      subtotal: base,
+      extraDeduct: extraDeduct0,
+      total: clamp(base + extraDeduct0, 0, 100),
+      mode: 'total',
+      totalScore: hasTotal ? base : null,
+      freeMode: false,
+      dq: !!data.dq,
+      abstain: !!data.abstain,
+      review: clamp(Number(data.review) || 0, 0, 6),
+      note: data.note || '',
+      complete: hasTotal && !data.abstain,
+      savedAt: data.savedAt || null
+    };
+  }
+
   let subtotal = 0, allTiered = true;
   const dims = track.dims.map(dim => {
     const tierName = tiers[dim.key] || null;
@@ -396,6 +422,7 @@ export function computeItemScore(item, trackId) {
   const total = clamp(subtotal + extraDeduct, 0, 100);
   return {
     dims, subtotal, extraDeduct, total,
+    mode: 'standard',
     freeMode,
     dq: !!data.dq,
     abstain: !!data.abstain,
