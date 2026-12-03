@@ -54,6 +54,11 @@ async function boot() {
     try { await mergeFinalSubmissions(store); } catch (e) { console.warn('[final] 提交记录合并失败', e); }
   }
   session = current();
+  // 决赛只认 3 位评委：初赛账号（如评委4）的登录态在决赛页面不生效
+  if (session && IS_FINAL && session.role === 'judge' &&
+      !phaseJudges().some(a => a.id === session.accountId)) {
+    session = null;
+  }
   if (session) renderShell();
   else renderLogin();
   window.addEventListener('hashchange', onRoute);
@@ -235,7 +240,18 @@ function renderLogin() {
         class: 'btn btn-ghost btn-sm',
         style: { color: 'var(--blue)', fontSize: '12px' },
         onclick: () => openRulebook()
-      }, icon('bookmark', 13), '查看评分参考细则（无需登录）')
+      }, icon('bookmark', 13), '查看评分参考细则（无需登录）'),
+      IS_FINAL
+        ? h('a', {
+            class: 'btn btn-ghost btn-sm',
+            href: '?mode=prelim#/judge',
+            style: { color: 'var(--text-2)', fontSize: '12px', marginLeft: '8px', textDecoration: 'none' }
+          }, '← 返回初赛评分')
+        : h('a', {
+            class: 'btn btn-ghost btn-sm',
+            href: '?mode=final#/judge',
+            style: { color: 'var(--blue)', fontSize: '12px', marginLeft: '8px', textDecoration: 'none' }
+          }, '决赛评分入口（3 位评委）→')
     )
   );
 
