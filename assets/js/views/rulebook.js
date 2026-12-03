@@ -63,7 +63,7 @@ function tabGeneral() {
   ];
 }
 
-function tabTrack(track) {
+function tabTrack(track, unified) {
   const dims = track.dims;
   const scoreRows = dims.map((d, i) => [
     String(i + 1),
@@ -91,13 +91,22 @@ function tabTrack(track) {
     ));
   }
   return [
-    section(`${track.name} · 评分表`,
-      callout(`本赛道 6 个维度合计满分 100 分。勾选档位后填增减分，单维度结果限制在 0 ~ 满分。`, ''),
+    section(unified ? '决赛统一评分标准（三个赛道完全相同）' : `${track.name} · 评分表`,
+      callout(unified
+        ? '革命、新时代、金融三个赛道使用完全相同的 6 个维度、相同的分值与加减分参考，保证跨赛道可比。6 个维度合计满分 100 分。'
+        : `本赛道 6 个维度合计满分 100 分。勾选档位后填增减分，单维度结果限制在 0 ~ 满分。`, ''),
       table(['#', '评分维度', '满分', '档位与基础分', '评分说明'], scoreRows)
     ),
     section('分维度加减分参考（按评分表维度顺序，仅供参考）', ...refBlocks),
     ...extra
   ];
+}
+
+/* ---------- 判断当前是否使用统一标准 ---------- */
+function isUnifiedRubric() {
+  if (!TRACKS.length) return false;
+  const first = JSON.stringify(TRACKS[0].dims);
+  return TRACKS.every(t => JSON.stringify(t.dims) === first);
 }
 
 function tabDeduction() {
@@ -163,10 +172,12 @@ export function openRulebook(initialTab = 'general') {
 
   const tabs = [
     { id: 'general', label: '总则与打分', icon: 'info', render: tabGeneral },
-    ...TRACKS.map(t => ({
-      id: 'track-' + t.id, label: t.name, icon: 'film',
-      render: () => tabTrack(t)
-    })),
+    ...(isUnifiedRubric()
+      ? [{ id: 'rubric', label: '统一评分标准', icon: 'film', render: () => tabTrack(TRACKS[0], true) }]
+      : TRACKS.map(t => ({
+          id: 'track-' + t.id, label: t.name, icon: 'film',
+          render: () => tabTrack(t)
+        }))),
     { id: 'deduction', label: '扣分与排序', icon: 'alert', render: tabDeduction },
     { id: 'notes', label: '附注', icon: 'file', render: tabNotes }
   ];
