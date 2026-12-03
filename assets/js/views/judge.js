@@ -248,6 +248,25 @@ export function renderJudge(root, ctx) {
   }
 
   /* ---------------- 决赛：整体质量等级认定（评委参考） ---------------- */
+  /** 声学指标条：AI 听觉分析的原始数据 */
+  function audioStrip(ai) {
+    const a = ai && ai.audio;
+    if (!a) return null;
+    const items = [
+      { k: '语速', v: a.syllableRate, u: ' 音节/秒' },
+      { k: '停顿', v: a.pauseCount, u: ' 次 · 均 ' + a.pauseAvg + ' 秒' },
+      { k: '音高', v: a.f0Median, u: ' Hz · 跨 ' + a.f0RangeSt + ' 半音' },
+      { k: '声部', v: a.estVoices, u: ' 个（' + (a.voiceHz || []).join('/') + ' Hz）' },
+      { k: '音量动态', v: a.dynRangeDb, u: ' dB' },
+      { k: '静音占比', v: a.silenceRatio, u: ' %' }
+    ].filter(x => x.v !== undefined && x.v !== null);
+    return h('div', { class: 'qc-audio' },
+      h('span', { class: 'qc-audio-t' }, '声音指标'),
+      ...items.map(x => h('span', { class: 'qc-audio-chip' },
+        h('i', {}, x.k), h('b', {}, String(x.v)), x.u))
+    );
+  }
+
   function buildQualityCard(work, draft) {
     const ai = work.aiReview || null;
     const fb = assessQuality(work, gradeCtx(work));   // 没有 AI 结果时的兜底
@@ -312,14 +331,14 @@ export function renderJudge(root, ctx) {
     }, icon('minus', 13), '忽略');
 
     const subText = ai
-      ? 'AI 分析视频画面自动生成 · 仅供参考'
-      : (work.submitted ? 'AI 分析尚未生成 · 暂用客观指标估算' : '作品提交并转码后由 AI 自动识别');
+      ? 'AI 只听声音分析生成 · 仅供参考'
+      : (work.submitted ? 'AI 听觉分析尚未生成 · 暂用客观指标估算' : '作品提交并转码后由 AI 自动分析声音');
 
     const card = h('div', { class: 'quality-card tier-' + (tier === '—' ? 'B' : tier) },
       h('div', { class: 'qc-head' },
         h('div', { class: 'qc-title' },
           icon('star', 15),
-          'AI 质量识别',
+          'AI 听觉识别',
           h('span', { class: 'qc-sub' }, subText)
         ),
         h('div', { class: 'qc-actions' }, statusEl, btnAdopt, btnIgnore)
@@ -336,6 +355,7 @@ export function renderJudge(root, ctx) {
             )
           )
         ),
+        audioStrip(ai),
         comment ? h('div', { class: 'qc-comment' }, comment) : null,
         basisEl
       ),
