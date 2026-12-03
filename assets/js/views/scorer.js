@@ -44,8 +44,8 @@ export function renderScorer(root, ctx) {
       try { await store.loadDqDecisions(); } catch (e) { console.warn('[scorer] DQ 同步失败', e); }
       const scores = await store.loadAllScores();
       state.scores = scores;
-      state.results = computeResults(store.works, scores, judges, { mode: isFinal ? 'final' : 'prelim', disputeGap });
-      state.progress = judgeProgress(store.works, scores, judges);
+      state.results = computeResults(store.works.filter(w => !w.test), scores, judges, { mode: isFinal ? 'final' : 'prelim', disputeGap });
+      state.progress = judgeProgress(store.works.filter(w => !w.test), scores, judges);
       state.error = '';
       state.lastRefresh = new Date();
     } catch (e) {
@@ -80,7 +80,7 @@ export function renderScorer(root, ctx) {
     pageHead.appendChild(h('div', {},
       h('div', { class: 'page-title' }, icon('chart', 20), '统分工作台'),
       h('div', { class: 'page-desc' },
-        `共 ${store.works.length} 件作品 · ${judges.length} 位评委 · `,
+        `共 ${store.works.filter(w => !w.test).length} 件作品 · ${judges.length} 位评委 · `,
         state.lastRefresh ? `最后更新 ${state.lastRefresh.toLocaleTimeString('zh-CN')}` : '正在载入…',
         state.loading ? ' · 同步中…' : '')
     ));
@@ -113,7 +113,7 @@ export function renderScorer(root, ctx) {
 
   /* ---------------- 进度总览 ---------------- */
   function renderProgress() {
-    const works = store.works;
+    const works = store.works.filter(w => !w.test);
     const totalCells = works.length * judges.length;
     const doneCells = (state.progress || []).reduce((s, p) => s + p.done, 0);
     const fullyDone = (state.results ? state.results.rows.filter(r => r.count === judges.length) : []).length;
@@ -186,7 +186,7 @@ export function renderScorer(root, ctx) {
       h('th', {}, '均分')
     ));
     const tbody = h('tbody', {});
-    const sorted = store.works.slice().sort((a, b) => (a.track === b.track ? codeNum(a.code) - codeNum(b.code) : trackOrder(a.track) - trackOrder(b.track)));
+    const sorted = store.works.filter(w => !w.test).slice().sort((a, b) => (a.track === b.track ? codeNum(a.code) - codeNum(b.code) : trackOrder(a.track) - trackOrder(b.track)));
     sorted.forEach(w => {
       const rowEl = h('tr', {},
         h('td', { class: 'col-work' },
@@ -236,7 +236,7 @@ export function renderScorer(root, ctx) {
   function showJudgeDetail(judgeId) {
     const p = state.progress.find(x => x.id === judgeId);
     if (!p) return;
-    const pending = store.works.filter(w => {
+    const pending = store.works.filter(w => !w.test).filter(w => {
       const item = state.scores[judgeId] && state.scores[judgeId].items ? state.scores[judgeId].items[w.id] : null;
       if (!item) return true;
       const s = computeItemScore(item, w.track);
@@ -408,7 +408,7 @@ export function renderScorer(root, ctx) {
     );
     body.appendChild(trackTabs);
 
-    const works = store.works
+    const works = store.works.filter(w => !w.test)
       .filter(w => state.cmtTrack === 'ALL' || w.track === state.cmtTrack)
       .slice().sort((a, b) => (a.track === b.track ? codeNum(a.code) - codeNum(b.code) : trackOrder(a.track) - trackOrder(b.track)));
 
