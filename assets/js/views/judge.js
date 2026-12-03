@@ -205,7 +205,7 @@ export function renderJudge(root, ctx) {
     const memberList = h('div', { class: 'member-list' },
       h('div', { class: 'ml-row', style: { paddingTop: '6px' } },
         h('span', { class: 'muted' }, '参赛成员：'),
-        ...(work.members || []).map(m => h('span', { class: 'ml-chip' }, m.name + (m.leader ? '（队长）' : '')))
+        ...(work.members || []).map(m => h('span', { class: 'ml-chip' }, m.name))
       )
     );
     let memberOpen = false;
