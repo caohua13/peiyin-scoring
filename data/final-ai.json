@@ -1,27 +1,59 @@
 {
-  "updatedAt": "2026-12-03T04:59:08.127Z",
-  "model": "Ali-dashscope/Qwen3.6-Plus",
-  "items": {
-    "T01": {
-      "tier": "C",
-      "suggested": [
-        72,
-        76
-      ],
-      "confidence": "中",
-      "basis": [
-        "画面为现场观众席拍摄，前景有明显观众头部遮挡，非专业导播视角",
-        "背景大屏展示红日图案与“英勇的禁卫军”书法字样，具备红色文化视觉元素",
-        "舞台上有吉他手及多位表演者持麦克风，形式偏向乐队或合唱演出",
-        "全程未见明显的金融主题相关标识或视觉符号",
-        "舞台前方布置有蓝白色系花艺装饰，现场灯光以暖色调为主"
-      ],
-      "comment": "作品为现场演出录像，背景具红色氛围但缺金融元素。前景遮挡严重，画质受限，作为演练测试作品符合预期。",
-      "frames": 5,
-      "analyzedAt": "2026-12-03T04:59:07.912Z",
-      "durationSec": 277.8,
-      "width": 1920,
-      "height": 1080
-    }
+ "updatedAt": "2026-12-03T16:03:54.249Z",
+ "model": "Ali-dashscope/Qwen3.6-Plus",
+ "items": {
+  "T01": {
+   "tier": "C",
+   "suggested": [
+    75,
+    80
+   ],
+   "confidence": "中",
+   "basis": [
+    "noiseFloorDb为-22.3dB，底噪偏高，录音环境或设备控制欠佳，削弱人声清晰度与专业听感。",
+    "dynRangeDb为8dB，处于动态层次区间下限，音量起伏较小，情绪强弱对比略显平淡。",
+    "f0RangeSt达21.6个半音，超18半音提示阈值，体现多角色或强情绪，但存在发声夸张或失控风险。",
+    "estVoices为3且voiceHz为[89,142,255]，低中高音高区分明确，符合多人分角色配音的声学要求。",
+    "107.6秒人声内pauseCount仅3次，停顿频次偏低，语流缺乏常规呼吸与节奏断点，易显气息支撑不足。"
+   ],
+   "comment": "具备多角色切换基础，但底噪偏高、动态偏平且音高跨度大，听感略显粗糙。吐字与情感需评委现场判断。",
+   "audio": {
+    "ok": true,
+    "durationSec": 110,
+    "speechSec": 107.6,
+    "silenceRatio": 2.2,
+    "pauseCount": 3,
+    "longestPause": 0.76,
+    "pauseAvg": 0.48,
+    "syllableRate": 3.53,
+    "rmsDb": -12.7,
+    "peakDb": -0.4,
+    "dynRangeDb": 8,
+    "noiseFloorDb": -22.3,
+    "clipRatio": 0,
+    "f0Median": 98,
+    "f0RangeSt": 21.6,
+    "voicedFrames": 1201,
+    "estVoices": 3,
+    "voiceHz": [
+     89,
+     142,
+     255
+    ],
+    "dBpc": {
+     "p05": -22.3,
+     "p25": -15,
+     "p50": -13.1,
+     "p75": -11.3,
+     "p95": -10,
+     "p99": -8.7,
+     "thr": -25.1
+    },
+    "channels": 2,
+    "origSampleRate": 48000
+   },
+   "analyzedAt": "2026-12-03T16:02:41.785Z",
+   "durationSec": 110
   }
+ }
 }
