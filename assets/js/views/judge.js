@@ -176,9 +176,12 @@ export function renderJudge(root, ctx) {
 
   function draftFor(work) {
     if (!state.scores[work.id]) {
-      state.scores[work.id] = { tiers: {}, adjust: {}, extraDeduct: 0, dq: false, review: 0, note: '', abstain: false };
+      // 默认「直接打总分」；评委可切换为按标准逐维度评分
+      state.scores[work.id] = { mode: 'total', total: null, tiers: {}, adjust: {}, extraDeduct: 0, dq: false, review: 0, note: '', abstain: false };
     }
-    return state.scores[work.id];
+    const d = state.scores[work.id];
+    if (!d.mode) d.mode = (d.tiers && Object.keys(d.tiers).length) ? 'standard' : 'total';
+    return d;
   }
 
   function renderMain() {
@@ -246,11 +249,25 @@ export function renderJudge(root, ctx) {
 
   /* ---------------- 决赛：整体质量等级认定（评委参考） ---------------- */
   function buildQualityCard(work, draft) {
-    const g = assessQuality(work, gradeCtx(work));
-    const ad = draft.qualityAdopt;          // undefined=未处理 / true=采纳 / false=忽略
+    const ai = work.aiReview || null;
+    const fb = assessQuality(work, gradeCtx(work));   // 没有 AI 结果时的兜底
+
+    const tier = (ai && ai.tier) || (work.submitted ? fb.tier : '—');
+    const tierObj = QUALITY_TIERS.find(t => t.key === tier) || null;
+    const suggested = (ai && Array.isArray(ai.suggested) && ai.suggested.length === 2)
+      ? ai.suggested : (fb.suggested || [0, 0]);
+    const confidence = (ai && ai.confidence) || (work.submitted ? fb.confidence : '—');
+    const basis = (ai && Array.isArray(ai.basis) && ai.basis.length)
+      ? ai.basis.map(x => ({ key: '依据', value: x, note: '' }))
+      : fb.basis;
+    const comment = (ai && ai.comment) || '';
+    const color = (tierObj && tierObj.color) || fb.color;
+    const label = (tierObj && tierObj.label) || '';
+    const desc = (tierObj && tierObj.desc) || '';
+    const ad = draft.qualityAdopt;
 
     const basisEl = h('div', { class: 'qc-basis' },
-      ...g.basis.map(b => h('div', { class: 'qc-basis-row' },
+      ...basis.map(b => h('div', { class: 'qc-basis-row' },
         h('span', { class: 'qc-k' }, b.key),
         h('span', { class: 'qc-v' }, b.value),
         b.note ? h('span', { class: 'qc-n' }, b.note) : null
@@ -267,13 +284,18 @@ export function renderJudge(root, ctx) {
 
     const btnAdopt = h('button', {
       class: 'btn btn-sm' + (ad === true ? ' btn-primary' : ''),
+      disabled: tier === '—',
       onclick: () => {
         draft.qualityAdopt = true;
-        draft.qualityTier = g.tier;
-        draft.qualityRange = g.suggested;
+        draft.qualityTier = tier;
+        draft.qualityRange = suggested;
+        // 采纳后把建议区间填成总分（若当前是「直接打总分」模式）
+        if ((draft.mode || 'total') === 'total') {
+          draft.total = Math.round(((suggested[0] + suggested[1]) / 2) * 10) / 10;
+        }
         state.dirty = true;
         rerenderMain();
-        toast('已采纳参考区间 ' + g.suggested[0] + '–' + g.suggested[1] + ' 分', 'ok');
+        toast('已采纳参考区间 ' + suggested[0] + '–' + suggested[1] + ' 分', 'ok');
       }
     }, icon('check', 13), '采纳');
 
@@ -285,34 +307,44 @@ export function renderJudge(root, ctx) {
         delete draft.qualityRange;
         state.dirty = true;
         rerenderMain();
-        toast('已忽略等级认定，按自身判断打分');
+        toast('已忽略，按自身判断打分');
       }
     }, icon('minus', 13), '忽略');
 
-    const card = h('div', { class: 'quality-card tier-' + g.tier },
+    const subText = ai
+      ? 'AI 分析视频画面自动生成 · 仅供参考'
+      : (work.submitted ? 'AI 分析尚未生成 · 暂用客观指标估算' : '作品提交并转码后由 AI 自动识别');
+
+    const card = h('div', { class: 'quality-card tier-' + (tier === '—' ? 'B' : tier) },
       h('div', { class: 'qc-head' },
         h('div', { class: 'qc-title' },
           icon('star', 15),
-          '作品整体质量等级认定',
-          h('span', { class: 'qc-sub' }, '系统依据客观数据推导 · 仅供参考')
+          'AI 质量识别',
+          h('span', { class: 'qc-sub' }, subText)
         ),
         h('div', { class: 'qc-actions' }, statusEl, btnAdopt, btnIgnore)
       ),
       h('div', { class: 'qc-body' },
         h('div', { class: 'qc-tierbox' },
-          h('div', { class: 'qc-tier', style: { color: g.color } }, g.tier),
+          h('div', { class: 'qc-tier', style: { color } }, tier),
           h('div', { class: 'qc-tierinfo' },
-            h('div', { class: 'qc-tierlabel' }, g.label + ' · ' + g.title),
-            h('div', { class: 'qc-tierdesc' }, g.desc),
+            h('div', { class: 'qc-tierlabel' }, tier === '—' ? '等待作品提交' : (label ? label + ' · ' + (tierObj ? tierObj.title : '') : '')),
+            tier === '—' ? null : h('div', { class: 'qc-tierdesc' }, tierObj ? tierObj.desc : ''),
             h('div', { class: 'qc-range' },
-              '建议得分区间 ', h('b', {}, g.suggested[0].toFixed(1) + ' – ' + g.suggested[1].toFixed(1)), ' 分',
-              h('span', { class: 'qc-conf' }, '（置信度 ' + g.confidence + '）')
+              tier === '—' ? '暂无可参考区间' : ['建议得分区间 ', h('b', {}, Number(suggested[0]).toFixed(1) + ' – ' + Number(suggested[1]).toFixed(1)), ' 分'],
+              tier === '—' ? null : h('span', { class: 'qc-conf' }, '（置信度 ' + confidence + '）')
             )
           )
         ),
+        comment ? h('div', { class: 'qc-comment' }, comment) : null,
         basisEl
       ),
-      h('div', { class: 'qc-foot' }, g.note)
+      h('div', { class: 'qc-foot' },
+        ai && ai.analyzedAt ? h('span', { class: 'qc-ref' },
+          'AI 分析于 ' + new Date(ai.analyzedAt).toLocaleString('zh-CN') + ' · 基于 ' + (ai.frames || 5) + ' 帧画面') : null,
+        h('span', { class: 'qc-ref' },
+          '初赛得分 ' + (Number(work.prelimScore) || 0).toFixed(2) + ' 分（仅作背景参考，不参与本次判定）')
+      )
     );
     return card;
   }
@@ -448,30 +480,98 @@ export function renderJudge(root, ctx) {
 
   /* ---------------- 评分表 ---------------- */
   function buildScoreCard(work, track, draft) {
-    const card = h('div', { class: 'score-card' + (draft.freeMode ? ' free-mode' : '') });
-    const freeToggle = h('button', {
-      class: 'btn btn-sm' + (draft.freeMode ? ' btn-primary' : ''),
-      title: '在「定档 + 增减」与「自由评分」之间切换；切换不会清空已填分数'
-    }, icon('sliders', 12), draft.freeMode ? '自由评分' : '定档评分');
-    freeToggle.addEventListener('click', () => {
-      draft.freeMode = !draft.freeMode;
-      if (draft.freeMode && !draft.free) draft.free = {};
-      onDraftChange(work, true);
-      rerenderMain();
-      toast(draft.freeMode ? '已切换为自由评分：每个维度直接输入分数' : '已切换为定档评分：先定档再增减', 'ok');
-    });
+    const isTotal = (draft.mode || 'total') === 'total';
+    const card = h('div', { class: 'score-card' + (isTotal ? ' total-mode' : '') });
+
+    const mkMode = (key, label) => {
+      const b = h('button', {
+        class: 'mode-btn' + ((draft.mode || 'total') === key ? ' on' : ''),
+        title: key === 'total' ? '直接给一个总分（0–100）' : '按评分标准逐维度打分'
+      }, label);
+      b.addEventListener('click', () => {
+        if ((draft.mode || 'total') === key) return;
+        draft.mode = key;
+        if (key === 'total' && draft.total == null) {
+          // 从逐维度分推算一个初值，省得重打
+          const r = computeItemScore(draft, track.id);
+          if (r && r.complete && draft.tiers && Object.keys(draft.tiers).length) {
+            draft.total = Math.round(r.subtotal * 10) / 10;
+          }
+        }
+        onDraftChange(work, true);
+        rerenderMain();
+        toast(key === 'total' ? '已切换为「直接打总分」' : '已切换为「按标准评分」，可逐维度打分', 'ok');
+      });
+      return b;
+    };
+
+    const modeSwitch = h('div', { class: 'mode-switch' },
+      mkMode('total', '直接打总分'),
+      mkMode('standard', '按标准评分')
+    );
 
     const head = h('div', { class: 'score-card-head' },
       h('div', { class: 'score-card-title' }, icon('sliders', 16), '评分表', h('span', { class: 'score-card-sub' }, track.name + ' · 满分 100')),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-        freeToggle,
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        modeSwitch,
         h('button', {
           class: 'btn btn-sm', title: '打开完整评分参考细则',
           onclick: () => openRulebook('track-' + track.id)
-        }, icon('bookmark', 12), '细则'),
-        h('div', { class: 'chip chip-blue' }, draft.freeMode ? '自由给分' : '先定档 · 后增减')
+        }, icon('bookmark', 12), '细则')
       )
     );
+
+    /* ---- 直接打总分 ---- */
+    const totalInput = h('input', {
+      class: 'total-input', type: 'text', inputmode: 'decimal',
+      value: (draft.total != null && draft.total !== '') ? String(draft.total) : '',
+      placeholder: '—', title: '输入 0 – 100 的总分'
+    });
+    const totalHint = h('div', { class: 'total-hint' }, '');
+
+    const syncTotal = () => {
+      const raw = totalInput.value.trim();
+      if (raw === '' || raw === '-' || raw === '+' || raw === '.') {
+        draft.total = null;
+      } else {
+        const n = Number(raw);
+        if (isFinite(n)) draft.total = clamp(n, 0, 100);
+      }
+      const r = computeItemScore(draft, track.id);
+      const sub = r && r.totalScore != null ? r.totalScore : null;
+      totalHint.textContent = sub == null
+        ? '填入 0 – 100 的总分即可；下方「额外扣分」会在此基础上叠加'
+        : '总分 ' + sub + ' 分' + (r.extraDeduct ? '，额外扣分 ' + r.extraDeduct + ' → 最终 ' + r.total + ' 分' : '');
+      onDraftChange(work, false);
+    };
+    totalInput.addEventListener('input', syncTotal);
+    totalInput.addEventListener('blur', () => {
+      if (draft.total == null) totalInput.value = '';
+      else totalInput.value = String(draft.total);
+      syncTotal();
+    });
+
+    const totalBox = h('div', { class: 'total-box' },
+      h('div', { class: 'total-label' }, '本作品总分'),
+      h('div', { class: 'total-row' },
+        totalInput,
+        h('span', { class: 'total-max' }, '/ 100')
+      ),
+      totalHint,
+      h('div', { class: 'total-scale' },
+        h('span', {}, '90+ 优秀'),
+        h('span', {}, '80–89 良好'),
+        h('span', {}, '70–79 中等'),
+        h('span', {}, '60–69 及格'),
+        h('span', {}, '<60 待改进')
+      )
+    );
+    // 初始化提示文字
+    const r0 = computeItemScore(draft, track.id);
+    totalHint.textContent = (r0 && r0.totalScore != null)
+      ? '总分 ' + r0.totalScore + ' 分' + (r0.extraDeduct ? '，额外扣分 ' + r0.extraDeduct + ' → 最终 ' + r0.total + ' 分' : '')
+      : '填入 0 – 100 的总分即可；下方「额外扣分」会在此基础上叠加';
+
     const list = h('div', { class: 'dim-list' });
 
     track.dims.forEach((dim, idx) => {
@@ -577,7 +677,9 @@ export function renderJudge(root, ctx) {
     });
 
     card.appendChild(head);
+    if (isTotal) card.appendChild(totalBox);
     card.appendChild(list);
+    if (isTotal) list.classList.add('dim-list-hidden');
     card.appendChild(buildExtraBlock(work, draft));
     return card;
   }
