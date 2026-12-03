@@ -113,6 +113,61 @@ async function mergeFinalSubmissions(st) {
   });
 
   if (n) console.info('[final] 已合并 ' + n + ' 份作品提交信息');
+
+  /* 演练测试队：提交记录里存在、但不在正式 20 支名单中的作品，
+     作为「测试作品」追加进列表，评委可以正常打开、播放、打分。
+     测试作品不参与统分排名。 */
+  let added = 0;
+  const known = new Set(st.works.map(w => w.code));
+  Object.keys(items).forEach(code => {
+    const s = items[code];
+    if (!s || known.has(code)) return;
+    const url = s.video && s.video.playbackUrl;
+    if (!url) return;
+    const members = Array.isArray(s.members) ? s.members : [];
+    const leader = members.find(m => m.leader) || members[0] || {};
+    st.works.push({
+      id: 'test-' + code,
+      code: code,
+      test: true,
+      track: 'G',
+      trackName: '演练测试',
+      team: '测试队（演练用）',
+      work: (s.work && s.work.name) || '测试作品',
+      submitter: leader.name || '测试甲',
+      members: members,
+      durationSec: (s.work && s.work.durationSec) || (s.video && s.video.durationSec) || null,
+      intro: (s.work && s.work.intro) || '',
+      createIdea: (s.work && s.work.createIdea) || '',
+      dubForm: (s.work && s.work.dubForm) || '',
+      mediaStatement: s.mediaStatement || null,
+      video: { type: 'remote', src: url },
+      videoBuild: {
+        status: (s.video && s.video.status) || 'ready',
+        playbackMB: (s.video && s.video.playbackMB) || null,
+        width: (s.video && s.video.width) || null,
+        height: (s.video && s.video.height) || null
+      },
+      submitted: true,
+      submittedAt: s.submittedAt || null
+    });
+    added++;
+  });
+  if (added) console.info('[final] 已加入 ' + added + ' 件演练测试作品（不参与排名）');
+
+  /* AI 分析结果（如已生成） */
+  try {
+    const ai = await fetch('data/final-ai.json?t=' + Date.now(), { cache: 'no-cache' });
+    if (ai.ok) {
+      const doc2 = await ai.json();
+      const map = (doc2 && doc2.items) || {};
+      let m = 0;
+      st.works.forEach(w => {
+        if (map[w.code]) { w.aiReview = map[w.code]; m++; }
+      });
+      if (m) console.info('[final] 已载入 ' + m + ' 份 AI 分析结果');
+    }
+  } catch (e) { /* 没有分析结果时忽略 */ }
 }
 
 function onRoute() {
