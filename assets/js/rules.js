@@ -7,7 +7,7 @@
 export const TIER_RATE = { 优秀: 0.9, 良好: 0.75, 合格: 0.55 };
 
 /* ---------- 赛道与维度 ---------- */
-export const TRACKS = [
+const PRELIM_TRACKS = [
   {
     id: 'G',
     name: '革命主题赛道',
@@ -240,7 +240,115 @@ export const TRACKS = [
   }
 ];
 
-export const TRACK_MAP = Object.fromEntries(TRACKS.map(t => [t.id, t]));
+const PRELIM_TRACK_MAP = Object.fromEntries(PRELIM_TRACKS.map(t => [t.id, t]));
+
+/* ============================================================
+   决赛：三大赛道统一评分标准
+   ------------------------------------------------------------
+   决赛三个赛道（革命 / 新时代 / 金融）使用完全相同的六个维度、
+   完全相同的分值与加减分参考，保证跨赛道可比。
+   初赛沿用原细则（PRELIM_TRACKS），已完成的初赛评分不受影响。
+   ============================================================ */
+const FINAL_UNIFIED_DIMS = [
+  {
+    key: 'k1', name: '主题契合与内容准确', max: 20,
+    desc: '紧扣大赛主题、取材真实具体；史实、机构、年份、数据等细节准确，无戏说与硬伤',
+    tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+    refs: [
+      { text: '找到具体而独特的人物或事件切口，不是泛泛抒情', delta: 1 },
+      { text: '史实、机构名、年份、数据可追溯到公开材料', delta: 1 },
+      { text: '关键事实、称谓或数据出错（未构成导向偏差）', delta: -2 },
+      { text: '与主题仅靠贴标签关联，换个标题也成立', delta: -1 }
+    ]
+  },
+  {
+    key: 'k2', name: '语言基本功', max: 20,
+    desc: '普通话标准，吐字清晰、气息稳定；年代用语与专业术语读得准、用得对',
+    tiers: [{ name: '优秀', base: 18 }, { name: '良好', base: 15 }, { name: '合格', base: 11 }],
+    refs: [
+      { text: '全程无吞音吃字，字音饱满清晰', delta: 1 },
+      { text: '专业术语与年代称谓发音准确、用法正确', delta: 1 },
+      { text: '口音或含混影响听懂', delta: -1 },
+      { text: '多处读错字、念错术语', delta: -1 },
+      { text: '语速失控，抢拍或拖沓', delta: -1 }
+    ]
+  },
+  {
+    key: 'k3', name: '声音表现力与角色塑造', max: 25,
+    desc: '情绪有层次、关键台词有感染力；角色区分度高，对手戏咬合紧密',
+    tiers: [{ name: '优秀', base: 22 }, { name: '良好', base: 19 }, { name: '合格', base: 14 }],
+    refs: [
+      { text: '关键台词有记忆点，能带动观众情绪', delta: 2 },
+      { text: '角色声音反差明显，闭眼也能分清谁在说话', delta: 1 },
+      { text: '全程一个调，听不出情绪变化', delta: -2 },
+      { text: '明显读稿感，像在念课文', delta: -1 },
+      { text: '角色串音，同一人物前后声音不统一', delta: -1 }
+    ]
+  },
+  {
+    key: 'k4', name: '声画同步与节奏', max: 15,
+    desc: '口型与配音对位准确；节奏张弛有度，多人衔接无空白、无抢话',
+    tiers: [{ name: '优秀', base: 14 }, { name: '良好', base: 11 }, { name: '合格', base: 8 }],
+    refs: [
+      { text: '口型严丝合缝，重音与画面对齐', delta: 1 },
+      { text: '多人转换自然，无明显空白段落', delta: 1 },
+      { text: '音画不同步，明显错位', delta: -2 },
+      { text: '多人衔接抢话或出现长时间空白', delta: -1 },
+      { text: '剪辑跳切生硬，打断叙事', delta: -1 }
+    ]
+  },
+  {
+    key: 'k5', name: '思想内涵与价值导向', max: 10,
+    desc: '从具体人物与事件中自然透出信念力量与专业精神，导向积极而不生硬',
+    tiers: [{ name: '优秀', base: 9 }, { name: '良好', base: 7 }, { name: '合格', base: 5 }],
+    refs: [
+      { text: '立意自然，靠故事本身打动人，不喊口号', delta: 1 },
+      { text: '结尾升华克制，留有余味', delta: 1 },
+      { text: '内容空泛，只剩口号堆砌', delta: -1 },
+      { text: '表达存在导向偏差（另按「额外扣分」处理）', delta: -2 }
+    ]
+  },
+  {
+    key: 'k6', name: '创意呈现与技术完成度', max: 10,
+    desc: '形式有新意、脚本完整；画面清晰稳定、字幕准确、混音平衡',
+    tiers: [{ name: '优秀', base: 9 }, { name: '良好', base: 7 }, { name: '合格', base: 5 }],
+    refs: [
+      { text: '自主创作脚本，形式有新意且故事完整', delta: 2 },
+      { text: '画面稳定、构图用心，字幕零错字', delta: 1 },
+      { text: '背景音乐盖过人声', delta: -1 },
+      { text: '字幕错字较多，或与配音不一致', delta: -1 },
+      { text: '画面模糊、抖动、严重偏色', delta: -1 },
+      { text: '素材为搬运或 AI 生成，片尾未标注', delta: -1 }
+    ]
+  }
+];
+
+function cloneUnifiedDims() {
+  return FINAL_UNIFIED_DIMS.map(d => ({
+    ...d,
+    tiers: d.tiers.map(t => ({ ...t })),
+    refs: d.refs.map(r => ({ ...r }))
+  }));
+}
+
+export const FINAL_TRACKS = [
+  { id: 'G', name: '革命主题赛道', short: '革命', color: '#c0392b', dims: cloneUnifiedDims() },
+  { id: 'X', name: '新时代主题赛道', short: '新时代', color: '#1677ff', dims: cloneUnifiedDims() },
+  { id: 'J', name: '金融主题赛道', short: '金融', color: '#f5a623', dims: cloneUnifiedDims() }
+];
+
+export const FINAL_TRACK_MAP = Object.fromEntries(FINAL_TRACKS.map(t => [t.id, t]));
+
+/* 当前生效的细则：
+   初赛 → 原各赛道细则（已有初赛成绩依赖这套维度，不可更改）
+   决赛 → 统一标准 */
+export let TRACKS = PRELIM_TRACKS;
+export let TRACK_MAP = PRELIM_TRACK_MAP;
+
+export function useFinalRubric() {
+  TRACKS = FINAL_TRACKS;
+  TRACK_MAP = FINAL_TRACK_MAP;
+}
 
 /* ---------- 额外扣分 ---------- */
 export const EXTRA_DEDUCTIONS = [
