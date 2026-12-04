@@ -361,9 +361,9 @@ export function renderJudge(root, ctx) {
       ),
       h('div', { class: 'qc-foot' },
         ai && ai.analyzedAt ? h('span', { class: 'qc-ref' },
-          'AI 分析于 ' + new Date(ai.analyzedAt).toLocaleString('zh-CN') + ' · 基于 ' + (ai.frames || 5) + ' 帧画面') : null,
+          'AI 声音分析于 ' + new Date(ai.analyzedAt).toLocaleString('zh-CN')) : null,
         h('span', { class: 'qc-ref' },
-          '初赛得分 ' + (Number(work.prelimScore) || 0).toFixed(2) + ' 分（仅作背景参考，不参与本次判定）')
+          (Number(work.prelimScore) > 0 ? '初赛得分 ' + Number(work.prelimScore).toFixed(2) + ' 分（仅作背景参考，不参与本次判定）' : '无初赛成绩（演练测试）'))
       )
     );
     return card;
