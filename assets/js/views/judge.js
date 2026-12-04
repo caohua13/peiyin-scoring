@@ -202,6 +202,7 @@ export function renderJudge(root, ctx) {
       h('div', { class: 'lbl' }, '当前合计 / 100')
     );
 
+    const submissionCard = buildSubmissionCard(work);
     const memberList = h('div', { class: 'member-list' },
       h('div', { class: 'ml-row', style: { paddingTop: '6px' } },
         h('span', { class: 'muted' }, '参赛成员：'),
@@ -242,12 +243,82 @@ export function renderJudge(root, ctx) {
     const scoreCard = buildScoreCard(work, track, draft);
 
     mainPanel.appendChild(head);
+    if (submissionCard) mainPanel.appendChild(submissionCard);
     if (isFinal) mainPanel.appendChild(buildQualityCard(work, draft));
     mainPanel.appendChild(h('div', { class: 'judge-grid' }, playerCol, scoreCard));
     renderActionBar(work);
   }
 
   /* ---------------- 决赛：整体质量等级认定（评委参考） ---------------- */
+  /* 提交表单取值 → 中文标签（与提交页选项一致） */
+  const SUB_LABELS = {
+    dubForm: { solo: '单人独配', duo: '双人对配', group: '三人以上群配' },
+    videoSource: { original: '队员原创拍摄/制作', ai: 'AI 生成画面', film: '影视剧/纪录片片段', network: '网络素材/图片', mix: '多种来源混合' },
+    audioRecording: { self: '全部本人录制', partial: '部分本人录制、部分用原片音频' },
+    music: { none: '无，仅人声', free: '公共版权音乐', film: '影视原声', other: '其他' }
+  };
+  const labelOf = (kind, v) => (SUB_LABELS[kind] && SUB_LABELS[kind][v]) || (v ? String(v) : '未填写');
+
+  /** 作品信息卡：把队伍提交时填的内容完整展示给评委 */
+  function buildSubmissionCard(work) {
+    const sub = work.submission;
+    if (!sub) return null;
+    const row = (k, v, cls) => v
+      ? h('div', { class: 'si-row' + (cls ? ' ' + cls : '') },
+        h('span', { class: 'si-k' }, k),
+        h('span', { class: 'si-v' }, v))
+      : null;
+    const para = (k, v) => v
+      ? h('div', { class: 'si-block' },
+        h('div', { class: 'si-k' }, k),
+        h('div', { class: 'si-text' }, v))
+      : null;
+
+    const musicText = sub.music === 'other'
+      ? '其他' + (sub.musicSource ? '：' + sub.musicSource : '')
+      : labelOf('music', sub.music);
+    const vsText = labelOf('videoSource', sub.videoSource) + (sub.videoSourceName ? '（' + sub.videoSourceName + '）' : '');
+
+    return h('div', { class: 'card sub-info-card' },
+      h('div', { class: 'si-head' },
+        h('span', { class: 'si-title' }, '作品信息'),
+        h('span', { class: 'si-sub muted' }, '队伍提交时填写')
+      ),
+      para('作品简介', sub.intro),
+      para('创作思路', sub.createIdea),
+      h('div', { class: 'si-grid' },
+        row('作品名称', sub.name),
+        row('配音形式', labelOf('dubForm', sub.dubForm)),
+        row('视频来源', vsText),
+        row('人声录制', labelOf('audioRecording', sub.audioRecording)),
+        row('背景音乐', musicText),
+        row('原创声明', sub.commitment ? '已勾选：作品未使用 AI 配音' : '未勾选'),
+        row('提交时间', sub.submittedAt ? new Date(sub.submittedAt).toLocaleString('zh-CN') : '—'),
+        row('提交次数', '第 ' + sub.submitCount + ' 次')
+      )
+    );
+  }
+
+  /** 六维判定表：对齐决赛统一评分标准 */
+  const DIM_VERDICT_CLASS = { '优': 'dv-a', '良': 'dv-b', '中': 'dv-c', '待提升': 'dv-d' };
+  function dimsBlock(ai) {
+    const dims = ai && Array.isArray(ai.dims) ? ai.dims : null;
+    if (!dims || !dims.length) return null;
+    const total = dims.reduce((t, d) => t + (Number(d.score) || 0), 0);
+    return h('div', { class: 'qc-dims' },
+      h('div', { class: 'qc-dims-head' },
+        h('span', { class: 'qc-dims-t' }, '按评分标准逐条判定'),
+        h('span', { class: 'qc-dims-sum' }, '小计 ' + total.toFixed(1) + ' / 100')
+      ),
+      ...dims.map(d => h('div', { class: 'qc-dim-row' },
+        h('span', { class: 'qc-dim-name' }, (d.name || d.key), h('i', {}, ' ' + (d.full || '') + '分')),
+        h('span', { class: 'qc-dim-verdict ' + (DIM_VERDICT_CLASS[d.verdict] || 'dv-c') }, d.verdict || '—'),
+        h('span', { class: 'qc-dim-score' }, (Number(d.score) || 0) + '/' + (d.full || '')),
+        h('span', { class: 'qc-dim-reason' }, d.reason || '')
+      ))
+    );
+  }
+
   /** 声学指标条：AI 听觉分析的原始数据 */
   function audioStrip(ai) {
     const a = ai && ai.audio;
@@ -356,6 +427,7 @@ export function renderJudge(root, ctx) {
           )
         ),
         audioStrip(ai),
+        dimsBlock(ai),
         comment ? h('div', { class: 'qc-comment' }, comment) : null,
         basisEl
       ),

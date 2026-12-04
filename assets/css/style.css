@@ -932,3 +932,32 @@ textarea.input{height:auto;padding:8px 10px;line-height:1.6;resize:vertical;min-
 .qc-audio-chip{display:inline-flex;align-items:baseline;gap:2px;font-size:11px;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:2px 6px}
 .qc-audio-chip i{font-style:normal;color:#6b7280;margin-right:1px}
 .qc-audio-chip b{font-weight:700;color:#111827}
+
+/* 评委端：作品信息卡（提交时填写内容） */
+.sub-info-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.si-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.si-title{font-size:13px;font-weight:700;color:#111827}
+.si-sub{font-size:11px}
+.si-block{margin:6px 0 8px}
+.si-k{font-size:11px;color:#6b7280;display:block;margin-bottom:2px}
+.si-text{font-size:12.5px;line-height:1.65;color:#1f2937;white-space:pre-wrap;word-break:break-word}
+.si-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:6px;padding-top:8px;border-top:1px dashed #e5e7eb}
+.si-row{display:flex;gap:6px;font-size:11.5px;line-height:1.6;min-width:0}
+.si-row .si-k{display:inline;margin:0;flex:0 0 auto}
+.si-row .si-v{color:#1f2937;font-weight:600;word-break:break-word}
+
+/* AI 六维判定表 */
+.qc-dims{margin:8px 0 6px;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden}
+.qc-dims-head{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:6px 9px;border-bottom:1px solid #e5e7eb}
+.qc-dims-t{font-size:11px;font-weight:600;color:#374151}
+.qc-dims-sum{font-size:11px;color:#6b7280}
+.qc-dim-row{display:grid;grid-template-columns:150px 44px 52px 1fr;align-items:start;gap:8px;padding:5px 9px;border-bottom:1px dashed #f1f5f9;font-size:11.5px}
+.qc-dim-row:last-child{border-bottom:none}
+.qc-dim-name{color:#111827;font-weight:600}
+.qc-dim-name i{font-style:normal;font-weight:400;color:#9ca3af;font-size:10.5px}
+.qc-dim-verdict{text-align:center;border-radius:4px;padding:1px 0;font-weight:700;font-size:11px}
+.dv-a{background:#dcfce7;color:#15803d}.dv-b{background:#dbeafe;color:#1d4ed8}
+.dv-c{background:#fef3c7;color:#b45309}.dv-d{background:#fee2e2;color:#b91c1c}
+.qc-dim-score{color:#374151;font-variant-numeric:tabular-nums}
+.qc-dim-reason{color:#4b5563;line-height:1.55}
+@media(max-width:900px){.qc-dim-row{grid-template-columns:110px 40px 46px 1fr;font-size:11px}}
