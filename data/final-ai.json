@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T16:03:54.249Z",
+ "updatedAt": "2026-12-04T15:32:09.401Z",
  "model": "Ali-dashscope/Qwen3.6-Plus",
  "items": {
   "T01": {
@@ -54,6 +54,59 @@
    },
    "analyzedAt": "2026-12-03T16:02:41.785Z",
    "durationSec": 110
+  },
+  "F07": {
+   "tier": "A",
+   "suggested": [
+    85,
+    88
+   ],
+   "confidence": "中",
+   "basis": [
+    "语速音节率2.99低于常规3.5–5.5，配合平均0.87秒的停顿，节奏偏缓，利于庄重表达但易显拖沓。",
+    "音高跨度21.5个半音超出8–14的常规区间，情绪张力强，但>18存在夸张或气息不稳风险。",
+    "音量动态22 dB接近24 dB阈值，强弱对比鲜明、层次丰富，对发声控制要求较高。",
+    "噪声底-34.8 dB偏高，提示录音环境底噪较明显，影响声音纯净度。",
+    "声部估计为3个，音高聚簇110/168/255 Hz拉开充分，多人角色区分清晰。"
+   ],
+   "comment": "整体声音张力强、角色区分清晰，但语速偏慢、音高与动态跨度较大，且底噪略高。吐字与情感需评委现场判断。",
+   "audio": {
+    "ok": true,
+    "durationSec": 341.8,
+    "speechSec": 304.3,
+    "silenceRatio": 11,
+    "pauseCount": 27,
+    "longestPause": 2.91,
+    "pauseAvg": 0.87,
+    "syllableRate": 2.99,
+    "rmsDb": -14.3,
+    "peakDb": -0.1,
+    "dynRangeDb": 22,
+    "noiseFloorDb": -34.8,
+    "clipRatio": 0,
+    "f0Median": 165,
+    "f0RangeSt": 21.5,
+    "voicedFrames": 1201,
+    "estVoices": 3,
+    "voiceHz": [
+     110,
+     168,
+     255
+    ],
+    "dBpc": {
+     "p05": -34.8,
+     "p25": -25,
+     "p50": -18.9,
+     "p75": -12.9,
+     "p95": -9.6,
+     "p99": -6.4,
+     "thr": -30.9
+    },
+    "channels": 2,
+    "origSampleRate": 48000
+   },
+   "analyzedAt": "2026-12-04T15:32:09.395Z",
+   "durationSec": 341.8
   }
  }
 }
