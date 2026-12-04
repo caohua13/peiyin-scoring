@@ -338,105 +338,106 @@ export function renderJudge(root, ctx) {
     );
   }
 
+  /** AI 参考：默认收起、次要样式，绝不预先影响评委打分 */
+  const aiOpenSet = new Set();   // 已展开的作品 id（只影响界面，不写入任何评分数据）
   function buildQualityCard(work, draft) {
     const ai = work.aiReview || null;
-    const fb = assessQuality(work, gradeCtx(work));   // 没有 AI 结果时的兜底
+    if (!ai && !work.submitted) return null;          // 未提交：不渲染
 
-    const tier = (ai && ai.tier) || (work.submitted ? fb.tier : '—');
+    const fb = assessQuality(work, gradeCtx(work));   // 没有 AI 结果时的兜底
+    const tier = (ai && ai.tier) || fb.tier;
     const tierObj = QUALITY_TIERS.find(t => t.key === tier) || null;
     const suggested = (ai && Array.isArray(ai.suggested) && ai.suggested.length === 2)
       ? ai.suggested : (fb.suggested || [0, 0]);
-    const confidence = (ai && ai.confidence) || (work.submitted ? fb.confidence : '—');
+    const confidence = (ai && ai.confidence) || fb.confidence;
     const basis = (ai && Array.isArray(ai.basis) && ai.basis.length)
       ? ai.basis.map(x => ({ key: '依据', value: x, note: '' }))
       : fb.basis;
     const comment = (ai && ai.comment) || '';
-    const color = (tierObj && tierObj.color) || fb.color;
-    const label = (tierObj && tierObj.label) || '';
-    const desc = (tierObj && tierObj.desc) || '';
     const ad = draft.qualityAdopt;
 
-    const basisEl = h('div', { class: 'qc-basis' },
+    const basisEl = basis && basis.length ? h('div', { class: 'qc-basis' },
       ...basis.map(b => h('div', { class: 'qc-basis-row' },
         h('span', { class: 'qc-k' }, b.key),
-        h('span', { class: 'qc-v' }, b.value),
-        b.note ? h('span', { class: 'qc-n' }, b.note) : null
+        h('span', { class: 'qc-v' }, b.value)
       ))
-    );
+    ) : null;
 
-    const statusEl = h('div', { class: 'qc-status' },
-      ad === true
-        ? h('span', { class: 'chip chip-green' }, '已采纳此参考区间')
-        : ad === false
-          ? h('span', { class: 'chip' }, '已忽略（按自身判断打分）')
-          : h('span', { class: 'chip chip-orange' }, '尚未处理')
-    );
-
+    /* 填入建议区间：必须二次确认，且只改「直接打总分」模式下的总分草稿 */
     const btnAdopt = h('button', {
-      class: 'btn btn-sm' + (ad === true ? ' btn-primary' : ''),
-      disabled: tier === '—',
+      class: 'btn btn-sm btn-ghost ai-ref-btn',
       onclick: () => {
+        const cur = (draft.mode || 'total') === 'total' && draft.total != null ? draft.total : null;
+        const mid = Math.round(((suggested[0] + suggested[1]) / 2) * 10) / 10;
+        const msg = '确定用 AI 建议区间 ' + Number(suggested[0]).toFixed(1) + '–' + Number(suggested[1]).toFixed(1) +
+          ' 分（中值 ' + mid + '）覆盖你当前填写的内容吗？' +
+          (cur != null ? '\n\n当前总分：' + cur + ' 分' : '') +
+          '\n\nAI 仅供参考，建议先独立打分再对比。';
+        if (!window.confirm(msg)) return;
         draft.qualityAdopt = true;
         draft.qualityTier = tier;
         draft.qualityRange = suggested;
-        // 采纳后把建议区间填成总分（若当前是「直接打总分」模式）
-        if ((draft.mode || 'total') === 'total') {
-          draft.total = Math.round(((suggested[0] + suggested[1]) / 2) * 10) / 10;
-        }
+        if ((draft.mode || 'total') === 'total') draft.total = mid;
         state.dirty = true;
         rerenderMain();
-        toast('已采纳参考区间 ' + suggested[0] + '–' + suggested[1] + ' 分', 'ok');
+        toast('已按你的确认填入 ' + mid + ' 分', 'ok');
       }
-    }, icon('check', 13), '采纳');
+    }, '填入建议区间');
 
     const btnIgnore = h('button', {
-      class: 'btn btn-sm' + (ad === false ? ' btn-primary' : ''),
+      class: 'btn btn-sm btn-ghost ai-ref-btn',
       onclick: () => {
         draft.qualityAdopt = false;
         delete draft.qualityTier;
         delete draft.qualityRange;
         state.dirty = true;
         rerenderMain();
-        toast('已忽略，按自身判断打分');
+        toast('已记录为「自行判断」');
       }
-    }, icon('minus', 13), '忽略');
+    }, '自行判断');
 
-    const subText = ai
-      ? 'AI 只听声音分析生成 · 仅供参考'
-      : (work.submitted ? 'AI 听觉分析尚未生成 · 暂用客观指标估算' : '作品提交并转码后由 AI 自动分析声音');
+    const statusText = ad === true ? '已确认填入建议区间'
+      : ad === false ? '已记录为自行判断'
+        : '未处理（默认不影响你的评分）';
 
-    const card = h('div', { class: 'quality-card tier-' + (tier === '—' ? 'B' : tier) },
-      h('div', { class: 'qc-head' },
-        h('div', { class: 'qc-title' },
-          icon('star', 15),
-          'AI 听觉识别',
-          h('span', { class: 'qc-sub' }, subText)
-        ),
-        h('div', { class: 'qc-actions' }, statusEl, btnAdopt, btnIgnore)
+    const tierLine = 'AI 判断：' + (tierObj ? tierObj.label + ' · ' + tierObj.title : tier) +
+      ' · 建议区间 ' + Number(suggested[0]).toFixed(1) + '–' + Number(suggested[1]).toFixed(1) +
+      ' 分（置信度 ' + confidence + '）';
+
+    const open = aiOpenSet.has(work.id);
+    const body = !open ? null : h('div', { class: 'ai-ref-body' },
+      h('div', { class: 'ai-ref-tier' }, tierLine),
+      dimsBlock(ai),
+      audioStrip(ai),
+      comment ? h('div', { class: 'qc-comment' }, comment) : null,
+      basisEl,
+      h('div', { class: 'ai-ref-foot' },
+        h('span', { class: 'muted' }, statusText),
+        h('span', { class: 'ai-ref-btns' }, btnIgnore, btnAdopt)
       ),
-      h('div', { class: 'qc-body' },
-        h('div', { class: 'qc-tierbox' },
-          h('div', { class: 'qc-tier', style: { color } }, tier),
-          h('div', { class: 'qc-tierinfo' },
-            h('div', { class: 'qc-tierlabel' }, tier === '—' ? '等待作品提交' : (label ? label + ' · ' + (tierObj ? tierObj.title : '') : '')),
-            tier === '—' ? null : h('div', { class: 'qc-tierdesc' }, tierObj ? tierObj.desc : ''),
-            h('div', { class: 'qc-range' },
-              tier === '—' ? '暂无可参考区间' : ['建议得分区间 ', h('b', {}, Number(suggested[0]).toFixed(1) + ' – ' + Number(suggested[1]).toFixed(1)), ' 分'],
-              tier === '—' ? null : h('span', { class: 'qc-conf' }, '（置信度 ' + confidence + '）')
-            )
-          )
-        ),
-        audioStrip(ai),
-        dimsBlock(ai),
-        comment ? h('div', { class: 'qc-comment' }, comment) : null,
-        basisEl
+      h('div', { class: 'ai-ref-note muted' },
+        '以上均为 AI 依据声音数据与提交材料生成的参考，吐字准确度与情感到位程度需评委现场判断。' +
+        '评委的分数完全由评委本人决定。'),
+      ai && ai.analyzedAt ? h('div', { class: 'qc-ref' },
+        'AI 声音分析于 ' + new Date(ai.analyzedAt).toLocaleString('zh-CN')) : null
+    );
+
+    const card = h('details', {
+      class: 'ai-ref',
+      open: open ? true : null,   // 注意：'' 会被转成 false，必须用 true
+      ontoggle: (e) => {
+        const isOpen = e.target.open;
+        if (isOpen === aiOpenSet.has(work.id)) return;   // 初始挂载不重复渲染
+        if (isOpen) aiOpenSet.add(work.id); else aiOpenSet.delete(work.id);
+        rerenderMain();
+      }
+    },
+      h('summary', { class: 'ai-ref-sum' },
+        icon('info', 13),
+        h('span', {}, 'AI 参考'),
+        h('span', { class: 'ai-ref-sub' }, '仅供参考，不影响你的打分（点击展开）')
       ),
-      h('div', { class: 'qc-foot' },
-        ai && ai.analyzedAt ? h('span', { class: 'qc-ref' },
-          'AI 声音分析于 ' + new Date(ai.analyzedAt).toLocaleString('zh-CN')) : null,
-        h('span', { class: 'qc-ref' },
-          (Number(work.prelimScore) > 0 ? '初赛得分 ' + Number(work.prelimScore).toFixed(2) + ' 分（仅作背景参考，不参与本次判定）' : '无初赛成绩（演练测试）'))
-      )
+      body
     );
     return card;
   }
@@ -925,7 +926,9 @@ export function renderJudge(root, ctx) {
     if (!work2) return;
     const draft = draftFor(work2);
     if (activeNoteEl && activeNoteWorkId === work2.id) draft.note = activeNoteEl.value;
-    const saved = store.saveJudgeItem(judgeId, work2.id, draft);
+    const clean = {};
+    for (const [k, v] of Object.entries(draft)) if (k[0] !== '_') clean[k] = v;
+    const saved = store.saveJudgeItem(judgeId, work2.id, clean);
     state.dirty = false;
     state.lastSaved = new Date();
     state.scores[work2.id] = saved.items[work2.id];

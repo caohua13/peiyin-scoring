@@ -961,3 +961,23 @@ textarea.input{height:auto;padding:8px 10px;line-height:1.6;resize:vertical;min-
 .qc-dim-score{color:#374151;font-variant-numeric:tabular-nums}
 .qc-dim-reason{color:#4b5563;line-height:1.55}
 @media(max-width:900px){.qc-dim-row{grid-template-columns:110px 40px 46px 1fr;font-size:11px}}
+
+/* AI 参考：默认收起、次要视觉，避免干扰评委独立判断 */
+.ai-ref{margin:14px 0 4px;border:1px dashed #e2e5ea;border-radius:6px;background:#fcfcfd}
+.ai-ref-sum{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:12px;color:#8a8f98;cursor:pointer;list-style:none;user-select:none}
+.ai-ref-sum::-webkit-details-marker{display:none}
+.ai-ref-sum:hover{color:#5b6068}
+.ai-ref-sum::before{content:'▸';font-size:10px;color:#b6bac1;transition:transform .15s}
+.ai-ref[open] .ai-ref-sum::before{transform:rotate(90deg)}
+.ai-ref-sub{color:#a8adb5;font-weight:400}
+.ai-ref-body{padding:2px 12px 10px;font-size:12px;color:#6b7280;border-top:1px dashed #eceef2}
+/* 原生 details 的收起行为在某些浏览器被作者样式覆盖，显式写死 */
+.ai-ref:not([open]) > .ai-ref-body{display:none}
+.ai-ref-tier{padding:8px 0 6px;color:#6b7280;font-size:12px}
+.ai-ref-body .qc-dims,.ai-ref-body .qc-audio{margin:6px 0}
+.ai-ref-body .qc-comment{font-size:12px;color:#6b7280}
+.ai-ref-body .qc-basis-row{font-size:11px;color:#8a8f98}
+.ai-ref-note{margin-top:8px;font-size:11px;line-height:1.6;color:#a0a5ad}
+.ai-ref-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px dashed #eceef2}
+.ai-ref-btns{display:flex;gap:6px}
+.ai-ref-btn{font-size:11px;padding:3px 9px;color:#6b7280;border-color:#e2e5ea}
