@@ -113,6 +113,28 @@ async function mergeFinalSubmissions(st) {
       if (typeof s.video.durationSec === 'number') w.durationSec = s.video.durationSec;
     }
     if (s.submittedAt) w.submittedAt = s.submittedAt;
+
+    /* 提交表单原文：评委端「作品信息」卡直接展示，不改动任何已有字段 */
+    const ms = s.mediaStatement || {};
+    w.submission = {
+      name: (s.work && s.work.name) || '',
+      intro: (s.work && s.work.intro) || '',
+      createIdea: (s.work && s.work.createIdea) || '',
+      dubForm: (s.work && s.work.dubForm) || '',
+      videoSource: ms.videoSource || '',
+      videoSourceName: ms.videoSourceName || ms.videoSourceOther || '',
+      audioRecording: ms.audioRecording || '',
+      music: ms.music || '',
+      musicSource: ms.musicSource || '',
+      commitment: !!ms.commitment,
+      members: Array.isArray(s.members) ? s.members.map(m => ({
+        name: m.name || '', sid: m.sid || '', college: m.college || '',
+        leader: !!m.leader, role: m.role || ''
+      })) : [],
+      submittedAt: s.submittedAt || '',
+      submitCount: s.submitCount || 1,
+      hasContact: !!(s.leader && (s.leader.phone || s.leader.qq))
+    };
     w.submitted = true;
   });
 
