@@ -244,7 +244,10 @@ export function renderJudge(root, ctx) {
 
     mainPanel.appendChild(head);
     if (submissionCard) mainPanel.appendChild(submissionCard);
-    if (isFinal) mainPanel.appendChild(buildQualityCard(work, draft));
+    if (isFinal) {
+      const qc = buildQualityCard(work, draft);
+      if (qc) mainPanel.appendChild(qc);   // 未提交作品不渲染 AI 参考
+    }
     mainPanel.appendChild(h('div', { class: 'judge-grid' }, playerCol, scoreCard));
     renderActionBar(work);
   }
