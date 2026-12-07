@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04T15:57:00.254Z",
+ "updatedAt": "2026-12-07T03:47:23.552Z",
  "model": "Ali-dashscope/Qwen3.6-Plus",
  "items": {
   "T01": {
@@ -163,6 +163,34 @@
     "createIdea": "团队部分成员来自陕南、东北山区，亲身体会过山区教育曾经的不便，由此确定创作主题。素材取自新华社、中国教育报等权威内容，叙事层层推进，从贫困现状切入，展现大山孩子求学的艰难，再以拉毛草的事迹作为典型，延伸全国各地教育帮扶成果。配音由四位成员配合完成，单人台词负责铺陈背景、讲述人物细节，把故事娓娓道来；在主旨升华、情感厚重的段落安排合音，依靠和声增强气势，放大感染力。以个体故事承载时代命题，用声音传递温度，致敬所有在教育脱贫路上默默坚守、照亮孩子前路的乡村教师。",
     "dubForm": "group",
     "trackName": "新时代主题赛道"
+   },
+   "visual": {
+    "samples": 2556,
+    "sampleHz": 7.48,
+    "sceneCuts": 240,
+    "cutPerMin": 42.1,
+    "staticRatioPct": 12.7,
+    "blackRatioPct": 2.9,
+    "lumMean": 103.6,
+    "lumStd": 45.3,
+    "motionMean": 9.86,
+    "motionP95": 42.87,
+    "videoW": 1280,
+    "videoH": 720
+   },
+   "avSync": {
+    "corr": 0.05,
+    "_dbg": {
+     "M": 2734,
+     "n": 2556,
+     "vmZero": 0,
+     "amZero": 0,
+     "vsd": 1,
+     "asd": 1
+    },
+    "cutInSpeechPct": 90,
+    "cuts": 240,
+    "resolutionMs": 125
    }
   }
  }
