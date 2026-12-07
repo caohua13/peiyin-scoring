@@ -277,9 +277,10 @@ export function renderJudge(root, ctx) {
         h('div', { class: 'si-text' }, v))
       : null;
 
-    const musicText = sub.music === 'other'
-      ? '其他' + (sub.musicSource ? '：' + sub.musicSource : '')
-      : labelOf('music', sub.music);
+    const musicBase = labelOf('music', sub.music);
+    const musicText = sub.musicSource
+      ? (musicBase ? musicBase + '：' + sub.musicSource : sub.musicSource)
+      : musicBase;
     const vsText = labelOf('videoSource', sub.videoSource) + (sub.videoSourceName ? '（' + sub.videoSourceName + '）' : '');
 
     return h('div', { class: 'card sub-info-card' },
@@ -295,6 +296,8 @@ export function renderJudge(root, ctx) {
         row('视频来源', vsText),
         row('人声录制', labelOf('audioRecording', sub.audioRecording)),
         row('背景音乐', musicText),
+        row('AI 生成工具', sub.aiTools),
+        row('素材补充说明', sub.note),
         row('原创声明', sub.commitment ? '已勾选：作品未使用 AI 配音' : '未勾选'),
         row('提交时间', sub.submittedAt ? new Date(sub.submittedAt).toLocaleString('zh-CN') : '—'),
         row('提交次数', '第 ' + sub.submitCount + ' 次')
@@ -303,7 +306,10 @@ export function renderJudge(root, ctx) {
   }
 
   /** 六维判定表：对齐决赛统一评分标准 */
-  const DIM_VERDICT_CLASS = { '优': 'dv-a', '良': 'dv-b', '中': 'dv-c', '待提升': 'dv-d' };
+  const DIM_VERDICT_CLASS = {
+    '优秀': 'dv-a', '良好': 'dv-b', '合格': 'dv-c',
+    '优': 'dv-a', '良': 'dv-b', '中': 'dv-c', '待提升': 'dv-d'
+  };
   function dimsBlock(ai) {
     const dims = ai && Array.isArray(ai.dims) ? ai.dims : null;
     if (!dims || !dims.length) return null;
